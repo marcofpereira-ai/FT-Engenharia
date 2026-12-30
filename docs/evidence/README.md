@@ -1,5 +1,9 @@
 # Evidências de execução — Databricks
 
+[![DAG do Job](../assets/dag.svg)](../assets/dag.svg)
+
+[Voltar ao README principal](../../README.md)
+
 Execução real no workspace `https://dbc-c1ca6c1b-bbc0.cloud.databricks.com`
 (usuário `marcofpereira@msn.com`) em **30/12/2026**.
 

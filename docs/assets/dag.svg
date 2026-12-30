@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360" role="img" aria-label="DAG do Job Databricks">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#eef2f7"/></linearGradient><filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.08"/></filter><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#64748b"/></marker></defs>
+<rect width="1100" height="360" rx="24" fill="url(#bg)"/>
+<text x="40" y="54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="start" opacity="1">Databricks Workflows • execução validada</text>
+<text x="40" y="80" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" opacity="1">FT03_Pipeline_Medallion_OpenMeteo  •  run 655257670586366  •  30/12/2026  •  SUCCESS</text>
+<rect x="40" y="122" width="300" height="126" rx="16" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5" filter="url(#shadow)"/>
+<circle cx="70" cy="156" r="14" fill="#dcfce7"/><path d="M63,156 l5,5 l9,-10" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="162" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start" opacity="1">01_Bronze_Layer</text>
+<text x="62" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start" opacity="1">notebook • serverless</text>
+<text x="62" y="218" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a" text-anchor="start" opacity="1">SUCCESS  •  ~74 s</text>
+<line x1="344" y1="185" x2="393" y2="185" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="398" y="122" width="300" height="126" rx="16" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5" filter="url(#shadow)"/>
+<circle cx="428" cy="156" r="14" fill="#dcfce7"/><path d="M421,156 l5,5 l9,-10" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="452" y="162" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start" opacity="1">02_Silver_Layer</text>
+<text x="420" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start" opacity="1">MERGE incremental</text>
+<text x="420" y="218" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a" text-anchor="start" opacity="1">SUCCESS  •  ~75 s</text>
+<line x1="702" y1="185" x2="751" y2="185" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="756" y="122" width="300" height="126" rx="16" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5" filter="url(#shadow)"/>
+<circle cx="786" cy="156" r="14" fill="#dcfce7"/><path d="M779,156 l5,5 l9,-10" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="810" y="162" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start" opacity="1">03_Gold_Layer</text>
+<text x="778" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start" opacity="1">dims + fato + mart</text>
+<text x="778" y="218" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a" text-anchor="start" opacity="1">SUCCESS  •  ~74 s</text>
+<rect x="40" y="278" width="1020" height="44" rx="12" fill="#0f172a"/>
+<text x="60" y="305" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#e2e8f0" text-anchor="start" opacity="1">Serverless • environment client=2 • 18 cidades → 18/18 Bronze → 18/126 Silver → 18/7/126/12 Gold</text>
+<text x="40" y="344" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start" opacity="1">Renderizado a partir do run exportado (docs/evidence/job_run_success.json).</text>
+</svg>
