@@ -139,6 +139,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │   └── test_github_trigger.py
 ├── databricks/
 │   ├── README.md                  # Guia de validação e explicação técnica das escolhas
+│   ├── apresentacao.md            # Roteiro de apresentação de 5 e 8 minutos
 │   ├── validacao/                 # SQLs de comprovação (01..06)
 │   └── prints/                    # Inventário de prints e evidências visuais
 ├── docs/
@@ -418,6 +419,7 @@ e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json)
 |---|---|
 | [`README.md`](README.md) | Visão geral, quick start, resultados e links |
 | [`databricks/README.md`](databricks/README.md) | Guia de validação no Databricks, mapa requisito → evidência e escolhas técnicas |
+| [`databricks/apresentacao.md`](databricks/apresentacao.md) | Roteiro de apresentação ao vivo (5 e 8 minutos), perguntas prováveis e checklist |
 | [`docs/runbook.md`](docs/runbook.md) | Guia detalhado de execução e operação |
 | [`spec.md`](spec.md) | Arquitetura, contratos, DDL/dicionário e governança |
 | [`prd.md`](prd.md) | Requisitos funcionais, não funcionais e critérios de aceite |

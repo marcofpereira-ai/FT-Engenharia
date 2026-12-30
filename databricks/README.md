@@ -8,6 +8,9 @@ técnica foi feita**. Ele é um índice de validação: o código executável co
 [`docs/evidence/`](../docs/evidence/README.md) e a operação detalhada em
 [`docs/runbook.md`](../docs/runbook.md).
 
+> Para a **apresentação ao vivo**, use o roteiro cronometrado em
+> [`apresentacao.md`](apresentacao.md). Este README é o material de consulta e backup.
+
 ## 1. Escopo: obrigatório x extra
 
 **Obrigatório no FT03 (escopo oficial):** pipeline medalhão com landing no Volume do

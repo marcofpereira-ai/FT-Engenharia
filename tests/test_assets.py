@@ -83,6 +83,10 @@ def test_databricks_validation_pack_exists_and_is_indexed():
     assert "Guia de validação" in guide
     assert "Time Travel" in guide
     assert "Parquet opcional" in guide
+    presentation = (ROOT / "databricks/apresentacao.md").read_text(encoding="utf-8")
+    assert "Roteiro de 8 minutos" in presentation
+    assert "Versão de 5 minutos" in presentation
+    assert "Perguntas prováveis" in presentation
     assert (ROOT / "databricks/prints/README.md").is_file()
     prints = sorted((ROOT / "databricks/prints").glob("*.png"))
     assert len(prints) == 8
