@@ -156,6 +156,61 @@ Se o Databricks ou o GitHub Actions falharem durante a apresentação:
 - Decorar números sem entender a origem: cite as contagens como “estado atual, após as
   extrações de 30/12/2026; a Bronze cresce com novas execuções”.
 
+## Fechamento "chave de ouro" (45–60 segundos)
+
+Use o **Genie climático** (dados reais da API), não o Marketing Genie (dataset
+sintético), e faça a pergunta em um chat novo. A sequência tem três atos: a resposta em
+linguagem natural, a prova na Gold e a frase de encerramento.
+
+### Ato 1 — a pergunta ao Genie
+
+> **“Qual cidade teve a maior amplitude térmica em um único dia no período?”**
+
+Resposta esperada: **São Paulo, 14,5 °C em 2026-12-24**.
+
+Essa pergunta é boa porque exige métrica derivada, filtro por período e ranking — não é
+uma consulta trivial.
+
+### Ato 2 — a prova na Gold
+
+Mostre a consulta equivalente no SQL Editor (resultado já verificado):
+
+```sql
+SELECT l.nome_localidade,
+       f.data,
+       f.amplitude_termica_c
+FROM workspace.pipeline_medallion.gold_fato_clima_diario f
+JOIN workspace.pipeline_medallion.gold_dim_localidade l
+  ON f.id_localidade = l.id_localidade
+ORDER BY f.amplitude_termica_c DESC
+LIMIT 1;
+```
+
+Resultado: **São Paulo | 2026-12-24 | 14.5**.
+
+Diga em seguida: “A pergunta é em linguagem natural, mas a resposta vem de uma métrica
+derivada da Gold; a Gold nasceu da Silver com `MERGE`, que deduplicou a Bronze, que
+preservou o JSON bruto da Landing — tudo em Delta Lake, com Time Travel e governança no
+Unity Catalog.”
+
+### Ato 3 — a fala de fechamento
+
+> “A pergunta em linguagem natural é a cereja do bolo. O bolo é o pipeline medalhão
+> governado que garante que a resposta seja confiável, reproduzível e auditável. Se
+> amanhã alguém questionar esse número, eu consigo mostrar a query na Gold, voltar uma
+> versão no Delta com Time Travel e chegar até o JSON original da Landing.”
+
+Feche com o próximo passo:
+
+> “Como evolução para produção, eu adicionaria monitoramento, alertas, expectativas de
+> qualidade e automação de deploy.”
+
+**Plano B:** se o Genie não responder ao vivo, mostre a resposta versionada em
+[`climate_genie_benchmark_results.json`](../docs/evidence/climate_genie_benchmark_results.json)
+e a conferência em
+[`climate_genie_validation.json`](../docs/evidence/climate_genie_validation.json), depois
+rode o SQL acima. Se o tempo acabar, use o fechamento de engenharia da seção seguinte.
+
 ## Fechamento sugerido
 
 > “O que entreguei foi um pipeline reproduzível e governado, com evidências que
@@ -164,4 +219,3 @@ Se o Databricks ou o GitHub Actions falharem durante a apresentação:
 > constraints na Silver, e separar claramente o escopo obrigatório dos extras. Como
 > próximos passos eu evoluiria observabilidade, qualidade operacional e automação de
 > deploy.”
-

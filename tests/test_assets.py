@@ -87,6 +87,7 @@ def test_databricks_validation_pack_exists_and_is_indexed():
     assert "Roteiro de 8 minutos" in presentation
     assert "Versão de 5 minutos" in presentation
     assert "Perguntas prováveis" in presentation
+    assert 'Fechamento "chave de ouro"' in presentation
     assert (ROOT / "databricks/prints/README.md").is_file()
     prints = sorted((ROOT / "databricks/prints").glob("*.png"))
     assert len(prints) == 8
