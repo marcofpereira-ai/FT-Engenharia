@@ -1,0 +1,479 @@
+# Pipeline de Engenharia de Dados Databricks & Agente Genie | Marketing Performance
+
+Documentação técnica completa e guia de execução da entrega **FT03 - Engenharia de Dados
+no Databricks**. O repositório contempla duas frentes independentes:
+
+1. **Pipeline Medalhão Meteorológico (API REST → Unity Catalog → Delta Lake):**
+   ingestão da API pública **Open-Meteo** (geocoding + forecast diário), com Landing
+   bruta em Volume do Unity Catalog, Bronze fiel com metadados, Silver tratada com
+   `MERGE` incremental e Gold analítica documentada no Unity Catalog.
+2. **Agente de IA Databricks Genie (Marketing Performance):** configuração e governança
+   do agente que responde perguntas da equipe de marketing da Harbourlight usando as
+   tabelas fornecidas em `workspace.subscription_demo` (`campaigns`,
+   `campaign_spend`, `customers_clean`, `subscriptions` e `invoices_clean`).
+
+> O pipeline meteorológico e o Genie de Marketing são frentes distintas: as cinco
+> tabelas de marketing em `workspace.subscription_demo` já existem no ambiente do
+> curso. O pipeline não as popula; ele constrói o case de engenharia de dados
+> (FT03). A consulta de referência do Genie está em
+> [`src/app/04_marketing_agent_trusted_assets.sql`](src/app/04_marketing_agent_trusted_assets.sql).
+
+---
+
+## 1. Arquitetura
+
+```mermaid
+flowchart LR
+  A["API Open-Meteo<br/>Geocoding + Forecast"] -->|"GitHub Actions ou execução local<br/>(internet liberada)"| B["Databricks Files API<br/>Unity Catalog Volume"]
+  B --> C["Landing<br/>JSON bruto por entidade/ano/mês/dia/extração"]
+  C --> D["Bronze Delta<br/>bronze_localidades + bronze_clima_diario"]
+  D --> E["Silver Delta<br/>silver_localidades + silver_clima_diario<br/>(MERGE incremental)"]
+  E --> F["Gold Delta<br/>gold_resumo_meteorologico<br/>comentários no Unity Catalog"]
+  F --> G["BI / consumo analítico"]
+
+  H["workspace.subscription_demo<br/>(tabelas do curso)"] --> I["Genie Agent<br/>Marketing Performance"]
+  J["prompts/ + trusted asset SQL"] --> I
+```
+
+**Por que a ingestão roda fora do Databricks?** No *Databricks Free Edition* a
+computação é serverless e a saída de internet dos notebooks é restrita. Por isso o
+script de ingestão roda no **GitHub Actions** (ou em uma máquina local com internet),
+envia os arquivos brutos ao Volume pela **Files API** e dispara o **Databricks Job**
+(`POST /api/2.1/jobs/run-now`). O Databricks fica responsável apenas pelas
+transformações internas (Bronze → Silver → Gold).
+
+### Fluxo resumido
+
+1. `00_landing_api_ingestion.py` consulta o geocoding e o forecast da Open-Meteo para
+   cada cidade, grava o **payload bruto** (sem reescrever o JSON) em partições
+   `entidade=.../ano=YYYY/mes=MM/dia=DD/extracao=<run_id>/` e gera um manifesto com
+   hash SHA-256, tamanho, status HTTP e contagem de arquivos.
+2. O volume é montado em
+   `/Volumes/<catalogo>/<schema>/<volume>/landing/...` (defaults:
+   `workspace.pipeline_medallion.landing_raw_volume`).
+3. `01_bronze_layer.py` lê os arquivos novos (controle por `nome_arquivo_origem`),
+   mantém o schema fiel da API e adiciona metadados de auditoria.
+4. `02_silver_layer.py` explode arrays, tipa/limpa, remove duplicatas e aplica `MERGE`
+   incremental por chave (`id_localidade` e `id_localidade + data`).
+5. `03_gold_layer.py` constrói o modelo dimensional Gold (`gold_dim_localidade`,
+   `gold_dim_tempo`, `gold_fato_clima_diario`) e o mart `gold_resumo_meteorologico`
+   com métricas derivadas/rankings, documenta tudo no Unity Catalog, executa `OPTIMIZE`
+   e demonstra Time Travel/retention.
+
+---
+
+## 2. Estrutura do repositório
+
+```text
+.
+├── README.md                      # Documentação técnica completa e guia de execução
+├── prd.md                         # Requisitos de Produto e Objetivos do Desafio
+├── spec.md                        # Especificação Técnica de Arquitetura e Modelagem
+├── agents.md                      # Governança e regras do Agente Genie
+├── requirements.txt               # Dependências Python para execução local/CI-CD
+├── requirements-dev.txt           # Qualidade/testes rápidos (pyflakes, pytest, sqlglot)
+├── .gitignore                     # Filtro de arquivos temporários e credenciais
+├── .env.example                   # Exemplo de variáveis de ambiente (sem segredos)
+├── prompts/
+│   └── marketing_genie_prompts.md # Prompts, regras de negócio, medidas e Trusted Asset
+├── src/
+│   ├── ingestao/
+│   │   └── 00_landing_api_ingestion.py  # API REST -> Volume do Unity Catalog
+│   ├── transformacao/
+│   │   ├── 01_bronze_layer.py           # Ingestão fiel em Delta + metadados
+│   │   ├── 02_silver_layer.py           # Limpeza, tipagem e MERGE incremental
+│   │   └── 03_gold_layer.py             # Modelagem analítica Gold + comentários UC
+│   └── app/
+│       └── 04_marketing_agent_trusted_assets.sql  # Trusted Asset do Genie
+├── .github/
+│   └── workflows/
+│       ├── ingestao_api.yml       # Carga agendada/Manual via GitHub Actions
+│       └── ci.yml                 # Lint + testes rápidos em push/PR
+└── tests/
+    ├── test_landing.py             # Testes unitários/mocks da ingestão
+    └── test_assets.py              # Layout, SQL, YAML e compilação
+```
+
+A pasta `.document/` contém os PDFs e a transcrição usados como base do desafio e foi
+mantida apenas como material de referência.
+
+---
+
+## 3. Fonte de dados e modelagem
+
+### 3.1 API escolhida: Open-Meteo
+
+- **Geocoding:** `https://geocoding-api.open-meteo.com/v1/search`
+  (`name`, `count=1`, `language=pt`, `countryCode=BR`). Resolve a cidade para
+  `id`, latitude, longitude e fuso horário IANA.
+- **Forecast diário:** `https://api.open-meteo.com/v1/forecast` com
+  `start_date`, `end_date`, `timezone=<fuso da cidade>` e as variáveis:
+  `weather_code`, `temperature_2m_max`, `temperature_2m_min`,
+  `temperature_2m_mean`, `precipitation_sum`, `rain_sum`, `precipitation_hours`
+  e `wind_speed_10m_max`.
+- **Sem chave de API** e com múltiplas entidades/endpoints relacionados
+  (localidade 1:N clima diário), atendendo ao requisito do desafio.
+- **Cidades padrão:** 18 cidades brasileiras cobrindo os fusos usados no país
+  (`America/Sao_Paulo`, `America/Bahia`, `America/Fortaleza`, `America/Recife`,
+  `America/Belem`, `America/Manaus`, `America/Cuiaba`, `America/Campo_Grande`,
+  `America/Rio_Branco`, `America/Boa_Vista`, `America/Porto_Velho`,
+  `America/Noronha`).
+- **Janela padrão:** últimos 7 dias completos (`end_date = ontem UTC`,
+  `start_date = end_date - 6 dias`), configurável por `--start-date`/`--end-date`
+  ou pelos inputs do `workflow_dispatch`.
+- A API Open-Meteo não usa paginação por cursor nesses endpoints: o "recorte"
+  incremental é feito pela **janela de datas** e pelo **lote de cidades**, e as
+  séries diárias retornam completas em arrays.
+
+### 3.2 Tabelas e grão
+
+| Camada | Tabela | Grão / chave | Descrição |
+|---|---|---|---|
+| Landing | Volume (`landing/entidade=.../ano=.../mes=.../dia=.../extracao=<run_id>/`) | arquivo JSON | Resposta bruta de cada endpoint, preservada byte a byte. |
+| Bronze | `bronze_localidades` | 1 linha por arquivo de geocoding | `results` (array) + `generationtime_ms` + metadados. |
+| Bronze | `bronze_clima_diario` | 1 linha por arquivo de forecast | `daily` (arrays), `daily_units`, `timezone`, `location_id` + metadados. |
+| Silver | `silver_localidades` | `id_localidade` (PK) | 1 linha por cidade/resultado do geocoding; dimensão limpa. |
+| Silver | `silver_clima_diario` | `id_localidade`, `data` (PK composta) | 1 linha por cidade e dia; fato com métricas climáticas. |
+| Gold | `gold_dim_localidade` | `id_localidade` | Dimensão de localidades (atributos geográficos e fuso). |
+| Gold | `gold_dim_tempo` | `data` | Calendário contínuo no intervalo observado (ano/mês/dia/trimestre/semana). |
+| Gold | `gold_fato_clima_diario` | `id_localidade`, `data` | Fato diário com amplitude térmica e métricas climáticas. |
+| Gold | `gold_resumo_meteorologico` | `fuso_horario`, `ano`, `mes` | Mart mensal com métricas derivadas, acumulados e rankings. |
+
+**Metadados de auditoria** (Bronze): `nome_arquivo_origem`, `id_execucao`,
+`data_extracao`, `data_carga_bronze`. Na Silver é adicionado `atualizado_em`; na Gold
+também há `atualizado_em`.
+
+**Estratégia de idempotência:**
+
+- Landing: cada execução tem um `run_id` único (`extracao=<run_id>`); o manifesto lista
+  os arquivos e seus hashes.
+- Bronze: `MERGE` por `nome_arquivo_origem` com `WHEN NOT MATCHED THEN INSERT` — um
+  mesmo arquivo nunca é carregado duas vezes.
+- Silver: `MERGE` por chave (`id_localidade`; `id_localidade + data`), com
+  `ROW_NUMBER()` para manter o registro mais recente por `data_carga_bronze`.
+- Gold: `CREATE OR REPLACE TABLE` a partir da Silver, recalculando os agregados de
+  forma determinística.
+
+### 3.3 Perguntas de negócio respondidas pela Gold
+
+1. **Quais fusos horários apresentam maior precipitação total e média diária em cada
+   mês?** → `precipitacao_total_mm`, `precipitacao_media_diaria_mm`,
+   `rank_precipitacao_mes`.
+2. **Como a temperatura média, máxima e mínima evolui por fuso ao longo dos meses?**
+   → `temperatura_media_c`, `temperatura_maxima_c`, `temperatura_minima_c`,
+   `temperatura_media_movel_3m_c`.
+3. **Quais fusos/localidades têm maior amplitude térmica e vento médio?** →
+   `amplitude_termica_c`, `velocidade_media_vento_kmh`.
+4. **Quais meses/fusos concentram mais precipitação acumulada no ano e mais horas de
+   precipitação?** → `precipitacao_acumulada_ano_mm` e `horas_precipitacao` no fato.
+
+Além das métricas no mart, o fato + dimensões (`gold_fato_clima_diario`,
+`gold_dim_localidade`, `gold_dim_tempo`) permitem análises por cidade, data e fuso.
+
+O dicionário completo de colunas está em [`spec.md`](spec.md).
+
+---
+
+## 4. Guia de execução
+
+### 4.1 Pré-requisitos
+
+- Workspace Databricks (Free Edition atende) com Unity Catalog.
+- PyPI/internet local para instalar `requests` (ingestão) e, opcionalmente,
+  `pyspark`/`delta-spark` para validação local.
+- Para automação: repositório no GitHub e um **Personal Access Token (PAT)** do
+  Databricks.
+
+### 4.2 Criar schema e Volume no Unity Catalog
+
+Execute no SQL Editor ou em um notebook do Databricks:
+
+```sql
+USE CATALOG workspace;
+
+CREATE SCHEMA IF NOT EXISTS pipeline_medallion
+  COMMENT 'Pipeline Medalhao Open-Meteo (FT03)';
+
+CREATE VOLUME IF NOT EXISTS workspace.pipeline_medallion.landing_raw_volume
+  COMMENT 'Landing de arquivos JSON brutos da API Open-Meteo';
+```
+
+> Os defaults do código são `workspace`, `pipeline_medallion` e
+> `landing_raw_volume`. Para usar outro catálogo/schema/volume, informe
+> `--catalog/--schema/--volume` na ingestão e ajuste os widgets/parâmetros das
+> tarefas (`catalogo`, `schema`, `volume`).
+
+### 4.3 Testar a ingestão localmente (sem Databricks)
+
+```bash
+python -m pip install "requests>=2.31.0" "urllib3>=2.0.0"
+python src/ingestao/00_landing_api_ingestion.py \
+  --local-dir ./landing_local \
+  --cities "Sao Paulo,Manaus,Recife" \
+  --start-date 2026-12-20 --end-date 2026-12-28 \
+  --run-id teste-local
+```
+
+Os arquivos são gravados em `landing_local/entidade=.../ano=.../mes=.../dia=.../extracao=teste-local/`.
+Sem `--local-dir`, o script exige `DATABRICKS_HOST` e `DATABRICKS_TOKEN` e grava no
+Volume via Files API.
+
+### 4.4 Enviar ao Volume e disparar o Job manualmente
+
+Use `.env.example` como referência: copie para `.env` (o script carrega esse arquivo
+automaticamente quando executado na raiz do projeto) ou exporte as variáveis no shell:
+
+```bash
+export DATABRICKS_HOST="https://<seu-workspace>.cloud.databricks.com"
+export DATABRICKS_TOKEN="<PAT>"
+export DATABRICKS_JOB_ID="<id-do-job>"
+export DATABRICKS_CATALOG="workspace"
+export DATABRICKS_SCHEMA="pipeline_medallion"
+export DATABRICKS_VOLUME="landing_raw_volume"
+
+python src/ingestao/00_landing_api_ingestion.py
+```
+
+No PowerShell use `$env:DATABRICKS_HOST = "..."` etc. O script:
+
+- aplica retry com backoff para `429/5xx` e timeout configurável;
+- valida status HTTP e o conteúdo JSON;
+- grava o payload bruto em
+  `/Volumes/<catalogo>/<schema>/<volume>/landing/entidade=.../ano=.../mes=.../dia=.../extracao=<run_id>/`;
+- grava `entidade=_controle/.../manifesto.json` com inventário/hashes;
+- se `DATABRICKS_JOB_ID` estiver definido (e `--no-trigger` não for usado), dispara o
+  Job via `POST /api/2.1/jobs/run-now` com o parâmetro `run_id`.
+
+Flags úteis: `--cities`, `--start-date`, `--end-date`, `--run-id`, `--no-trigger`,
+`--local-dir`, `--request-pause`, `--max-retries`, `--timeout`.
+
+### 4.5 Automação no GitHub Actions
+
+O workflow [`.github/workflows/ingestao_api.yml`](.github/workflows/ingestao_api.yml)
+roda diariamente às **09:00 UTC** (06:00 de Brasília) e também por
+`workflow_dispatch` com `start_date`, `end_date` e `trigger_job`.
+
+Configure em **Settings → Secrets and variables → Actions**:
+
+| Tipo | Nome | Descrição |
+|---|---|---|
+| Secret | `DATABRICKS_HOST` | URL do workspace, sem barra final. |
+| Secret | `DATABRICKS_TOKEN` | PAT do Databricks. |
+| Secret (opcional) | `DATABRICKS_JOB_ID` | ID do Job Bronze → Silver → Gold; sem ele o upload ocorre mas o Job não é disparado. |
+| Variable (opcional) | `DATABRICKS_CATALOG` | Default `workspace`. |
+| Variable (opcional) | `DATABRICKS_SCHEMA` | Default `pipeline_medallion`. |
+| Variable (opcional) | `DATABRICKS_VOLUME` | Default `landing_raw_volume`. |
+
+O run envia os arquivos com `run_id = <GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>`, dispara o
+Job com esse mesmo `run_id` e grava um resumo no `GITHUB_STEP_SUMMARY`. Nenhum token é
+escrito no repositório.
+
+### 4.6 Importar os notebooks e criar o Databricks Job
+
+1. No Databricks, importe o repositório como **Git folder** (Workspace → Create → Git
+   folder / Repos) ou importe os três arquivos de `src/transformacao/` como notebooks.
+2. Crie um Job (Workflows) com o nome `FT03_Pipeline_Medallion_OpenMeteo`.
+3. Em **Job parameters**, declare `run_id` com default vazio.
+4. Crie as tarefas **na ordem**, usando computação serverless:
+
+   | Tarefa | Notebook | Depende de | Parâmetros da tarefa (`Base parameters`) |
+   |---|---|---|---|
+   | `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | — | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
+   | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | `01_Bronze_Layer` | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
+   | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | `02_Silver_Layer` | `executar_manutencao` = `true`, `executar_vacuum` = `false` |
+
+   Se usar catálogo/schema/volume diferentes dos defaults, adicione os parâmetros
+   `catalogo`, `schema`, `volume` nas tarefas (os notebooks leem widgets).
+5. **Validação:** `run_id` vazio no Job faz a Bronze processar todos os arquivos ainda
+   não carregados do Volume e a Silver processar toda a Bronze (idempotente). Quando
+   o Job é disparado pelo GitHub Actions, `run_id` restringe Bronze/Silver à extração
+   daquela execução; a Gold sempre recalcula a partir de toda a Silver.
+
+   No Bronze/Silver, `modo_carga=incremental` usa o `run_id` para filtrar a extração;
+   `modo_carga=completo` ignora o filtro e reprocessa todas as extrações presentes na
+   Bronze (o `MERGE` continua idempotente). Na Gold, `executar_manutencao=true` executa
+   `OPTIMIZE` nas tabelas fato/resumo e `executar_vacuum=true` é opt-in (executa
+   `VACUUM ... RETAIN 168 HOURS`, preservando 7 dias de Time Travel).
+
+### 4.7 Executar e verificar as camadas
+
+Rode o Job manualmente (ou aguarde o workflow). Depois valide no Databricks:
+
+```sql
+-- Contagens por camada
+SELECT 'bronze_localidades' AS tabela, COUNT(*) AS linhas
+FROM workspace.pipeline_medallion.bronze_localidades
+UNION ALL
+SELECT 'bronze_clima_diario', COUNT(*)
+FROM workspace.pipeline_medallion.bronze_clima_diario
+UNION ALL
+SELECT 'silver_localidades', COUNT(*)
+FROM workspace.pipeline_medallion.silver_localidades
+UNION ALL
+SELECT 'silver_clima_diario', COUNT(*)
+FROM workspace.pipeline_medallion.silver_clima_diario
+UNION ALL
+SELECT 'gold_dim_localidade', COUNT(*)
+FROM workspace.pipeline_medallion.gold_dim_localidade
+UNION ALL
+SELECT 'gold_dim_tempo', COUNT(*)
+FROM workspace.pipeline_medallion.gold_dim_tempo
+UNION ALL
+SELECT 'gold_fato_clima_diario', COUNT(*)
+FROM workspace.pipeline_medallion.gold_fato_clima_diario
+UNION ALL
+SELECT 'gold_resumo_meteorologico', COUNT(*)
+FROM workspace.pipeline_medallion.gold_resumo_meteorologico;
+
+-- Amostra analítica
+SELECT *
+FROM workspace.pipeline_medallion.gold_resumo_meteorologico
+ORDER BY ano DESC, mes DESC, fuso_horario
+LIMIT 20;
+
+-- Versões/auditoria Delta
+DESCRIBE HISTORY workspace.pipeline_medallion.gold_resumo_meteorologico;
+DESCRIBE HISTORY workspace.pipeline_medallion.silver_clima_diario;
+
+-- Time Travel (exemplo: consultar a versão imediatamente anterior)
+SELECT COUNT(*)
+FROM workspace.pipeline_medallion.silver_clima_diario VERSION AS OF 0;
+
+-- Constraints de qualidade aplicadas na Silver
+SHOW TBLPROPERTIES workspace.pipeline_medallion.silver_clima_diario;
+
+-- Comentários no Unity Catalog
+DESCRIBE TABLE EXTENDED workspace.pipeline_medallion.gold_resumo_meteorologico;
+```
+
+Para as **evidências do desafio**, capture: (a) o DAG do Job com as três tarefas em
+verde; (b) execuções concluídas com sucesso; (c) as tabelas das camadas Bronze,
+Silver e Gold visíveis no Unity Catalog; (d) o resultado das consultas acima e (e) `COMMENT`/colunas
+documentadas. Este repositório não contém credenciais nem screenshots de um workspace
+real — execute os passos acima no seu ambiente para gerar essas evidências.
+
+### 4.8 Validação local
+
+- **Testes rápidos:** 9 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
+  (slug, `.env`, URL da Files API, payload do `run-now`), layout, SQL do Trusted Asset
+  (`sqlglot`), YAML dos workflows e compilação dos fontes.
+- **Ingestão real Open-Meteo:** duas extrações locais com 4 cidades
+  (`Sao Paulo`, `Manaus`, `Recife`, `Fernando de Noronha`), gerando 8 arquivos brutos
+  + manifesto por execução, sem falhas.
+- **Fluxo Spark/Delta local (baseline):** a execução local anterior à evolução sênior
+  validou o fluxo `bronze 4/4 → silver 4/36 → gold 4`, a carga incremental sobreposta
+  (`bronze 8/8 → silver 4/40 → gold 4`) e a idempotência em reexecuções, além do caso
+  `run_id` vazio. O ambiente local ficou instável/lento com Spark na validação da
+  evolução sênior; por isso a execução completa da Gold dimensional (4 tabelas),
+  constraints e Time Travel será validada diretamente no workspace Databricks.
+- **Pendente no Databricks real:** executar o Job, capturar o DAG, validar
+  constraints/comentários no Unity Catalog e gerar as evidências. Este ambiente não
+  possui credenciais Databricks configuradas.
+
+---
+
+## 5. Agente Genie "Marketing Performance"
+
+As regras completas estão em [`agents.md`](agents.md) e
+[`prompts/marketing_genie_prompts.md`](prompts/marketing_genie_prompts.md).
+
+### 5.1 Tabelas e joins
+
+Tabelas em `workspace.subscription_demo`: `campaigns`, `campaign_spend`,
+`customers_clean`, `subscriptions`, `invoices_clean`.
+
+| Tabela filha | Tabela pai | Condição | Cardinalidade |
+|---|---|---|---|
+| `customers_clean` | `campaigns` | `customers_clean.campaign_id = campaigns.campaign_id` | N : 1 |
+| `campaign_spend` | `campaigns` | `campaign_spend.campaign_id = campaigns.campaign_id` | N : 1 |
+| `subscriptions` | `customers_clean` | `subscriptions.customer_id = customers_clean.customer_id` | 1 : 1 |
+| `invoices_clean` | `customers_clean` | `invoices_clean.customer_id = customers_clean.customer_id` | N : 1 |
+
+Nunca fazer JOIN direto entre `campaign_spend` e `customers_clean`: agregar `spend`,
+`acquired` e `revenue` por `campaign_id` em CTEs separadas antes do JOIN final.
+
+### 5.2 O que configurar no agente
+
+1. Criar o agente **Marketing Performance** e adicionar as cinco tabelas acima.
+2. Informar os joins da tabela anterior.
+3. Colar as **General Instructions** (datas rígidas com `DATE'2025-12-31'`, regras de
+   CAC, Return on Spend, Churn, CPL, campanhas custosas/underperforming e
+   "Totalling Before Joining") de `prompts/marketing_genie_prompts.md`.
+4. Cadastrar as medidas SQL (Total Spend, CPL, CTR, Churn Rate) do mesmo arquivo.
+5. Salvar como exemplo/Trusted Asset a consulta
+   [`src/app/04_marketing_agent_trusted_assets.sql`](src/app/04_marketing_agent_trusted_assets.sql),
+   com a pergunta *"How is each campaign performing?"* e a *usage guidance* do arquivo.
+6. Opcional: adicionar descrições/sinônimos das tabelas e colunas e ativar entity
+   matching em `campaign_name` e `channel`.
+
+### 5.3 Benchmark de aceite
+
+Cada pergunta deve ser feita em um **novo chat**:
+
+| # | Pergunta | Resultado esperado |
+|---|---|---|
+| 1 | What is the customer acquisition cost for each campaign? | CAC por campanha, de Newsletter Nurture ($40) a Virtual Industry Summit ($2,714). |
+| 2 | Which campaigns are underperforming? | Return on Spend < 1.5: Facebook Lead Ads (1.39), Competitor Keywords (1.05), YouTube Pre-roll (0.84), Virtual Industry Summit (0.76). |
+| 3 | How much did we spend on marketing over the last 6 months? | **$449,159** (julho a dezembro de 2025). |
+| 4 | Which campaigns bring in customers who cancel the most? | Maior churn: Marketplace Listing (26.5%); menor: Virtual Industry Summit (12.1%). |
+| 5 | If we stopped every costly campaign, how much would we save in 2025, and how many customers who signed up in 2025 would we lose? | Economia de **$551,738** (64.9% de $849,978); perda de **432 clientes** (20.2% de 2,143). Campanhas custosas: Competitor Keywords, YouTube Pre-roll e Virtual Industry Summit. |
+
+Os gabaritos completos (12 campanhas) estão na seção 7 de
+`prompts/marketing_genie_prompts.md`.
+
+---
+
+## 6. Decisões de arquitetura
+
+- **Ingestão híbrida (push):** contorna a restrição de saída de rede do Databricks
+  Free Edition e mantém o processamento pesado dentro do Databricks.
+- **Landing sem transformação:** os bytes da resposta HTTP são gravados como chegaram;
+  qualquer normalização ocorre na Silver. O manifesto registra hash, tamanho e status.
+- **Bronze fiel com schema explícito:** os structs refletem exatamente a estrutura dos
+  endpoints (inclusive arrays aninhados); não há regra de negócio nessa camada.
+- **Silver incremental com MERGE:** upsert por chave natural; dedupe por
+  `ROW_NUMBER`/timestamp de carga; tipos e nomes padronizados.
+- **Gold pronta para consumo:** agregação por fuso/ano/mês, documentada no Unity
+  Catalog, com `OPTIMIZE` para compactação Delta.
+- **Notebooks parametrizados:** widgets (`catalogo`, `schema`, `volume`, `run_id`)
+  permitem orquestração por Job e reprocessamento por janela de extração.
+- **Genie com Trusted Asset e regras explícitas:** reduz alucinação de SQL,
+  especialmente datas e fan-out de joins.
+
+### Limitações e pontos de atenção
+
+- A API Open-Meteo é pública e gratuita para uso não comercial; respeite os termos e
+  limites da fonte. O forecast cobre uma janela limitada de datas passadas/futuras;
+  para histórico longo seria necessário o endpoint de arquivo (`archive-api`).
+- O Free Edition limita computação serverless e saída de rede; use o GitHub Actions
+  para a Landing e serverless para as transformações.
+- `COMMENT ON TABLE/COLUMN` exige Unity Catalog no Databricks; em execução local
+  (Spark OSS) o script tenta um fallback e apenas registra avisos.
+- Os testes locais de Spark exigem Java (para o PySpark). A ingestão Landing não exige
+  Java, apenas `requests`.
+
+---
+
+## 7. Licença e entregáveis
+
+Projeto desenvolvido para a avaliação prática de Engenharia de Dados e IA no
+Databricks (Fast Track 03). Entregáveis: repositório GitHub limpo e sem credenciais,
+README/spec/PRD, código comentado por camada, workflow de ingestão e Trusted Asset do
+Genie. As evidências de execução (DAG, logs e consultas) devem ser anexadas após rodar
+o Job no seu workspace Databricks.
+
+---
+
+## 8. Matriz de aderência ao desafio
+
+| Item do desafio | Onde está | Status |
+|---|---|---|
+| API recomendada, ≥2 endpoints e JSON aninhado | `00_landing_api_ingestion.py` (Open-Meteo geocoding + forecast) | Implementado e validado localmente |
+| Landing em Volume por entidade/data/extração | Volume `landing/entidade=.../ano=.../mes=.../dia=.../extracao=...` | Implementado e validado localmente |
+| Bronze fiel em Delta com metadados | `01_bronze_layer.py` | Implementado e validado localmente |
+| Silver tipada, deduplicada e incrementada | `02_silver_layer.py` + constraints + MERGE | Implementado e validado localmente (baseline) |
+| Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado; validação completa pendente no Databricks |
+| Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Implementado no código; validação pendente no Databricks |
+| Workflow multi-tarefa e notebooks parametrizados | Job Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Código pronto; Job/evidências pendentes de acesso ao workspace |
+| README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Documentação/testes prontos; commit/push pendentes de token GitHub |
+| Agente Genie Marketing Performance | Prompts + Trusted Asset SQL | Configuração/benchmark dependem de acesso ao Databricks |

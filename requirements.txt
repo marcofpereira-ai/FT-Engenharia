@@ -1,0 +1,10 @@
+# Ingestao Landing (GitHub Actions / execucao local)
+requests>=2.31.0
+urllib3>=2.0.0
+
+# Databricks SDK (automacao/CLI) e execucao local dos notebooks
+databricks-sdk>=0.12.0
+
+# Validacao local das camadas Bronze/Silver/Gold (Databricks Runtime ja fornece)
+pyspark>=3.5.0,<4.0.0
+delta-spark>=3.0.0,<4.0.0

@@ -1,0 +1,57 @@
+"""Validação estática dos artefatos SQL/YAML/Python do repositório."""
+
+from __future__ import annotations
+
+import pathlib
+
+import sqlglot
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def test_expected_repository_layout_exists():
+    expected = [
+        "README.md",
+        "prd.md",
+        "spec.md",
+        "agents.md",
+        "requirements.txt",
+        "prompts/marketing_genie_prompts.md",
+        "src/ingestao/00_landing_api_ingestion.py",
+        "src/transformacao/01_bronze_layer.py",
+        "src/transformacao/02_silver_layer.py",
+        "src/transformacao/03_gold_layer.py",
+        "src/app/04_marketing_agent_trusted_assets.sql",
+        ".github/workflows/ingestao_api.yml",
+    ]
+    missing = [item for item in expected if not (ROOT / item).is_file()]
+    assert missing == []
+
+
+def test_trusted_asset_sql_parses_with_databricks_dialect():
+    sql = (ROOT / "src/app/04_marketing_agent_trusted_assets.sql").read_text(encoding="utf-8")
+    expressions = sqlglot.parse(sql, read="databricks")
+    assert len(expressions) == 1
+    ctes = [cte.alias for cte in expressions[0].find_all(sqlglot.exp.CTE)]
+    assert ctes == ["spend", "acquired", "revenue"]
+
+
+def test_workflow_yaml_has_schedule_and_manual_trigger():
+    data = yaml.safe_load(
+        (ROOT / ".github/workflows/ingestao_api.yml").read_text(encoding="utf-8")
+    )
+    triggers = data["on"] if "on" in data else data[True]
+    assert "schedule" in triggers
+    assert "workflow_dispatch" in triggers
+    steps = data["jobs"]["ingerir-e-disparar"]["steps"]
+    assert any(
+        "00_landing_api_ingestion.py" in str(step.get("run", "")) for step in steps
+    )
+
+
+def test_python_sources_compile():
+    import py_compile
+
+    for source in (ROOT / "src").rglob("*.py"):
+        py_compile.compile(str(source), doraise=True)

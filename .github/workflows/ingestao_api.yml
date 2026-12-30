@@ -1,0 +1,106 @@
+name: Ingestao API Open-Meteo para Databricks
+
+"on":
+  schedule:
+    # Diariamente as 09:00 UTC (06:00 America/Sao_Paulo).
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Data inicial YYYY-MM-DD (vazio = ultimos 7 dias completos)"
+        required: false
+        default: ""
+      end_date:
+        description: "Data final YYYY-MM-DD (vazio = ontem UTC)"
+        required: false
+        default: ""
+      trigger_job:
+        description: "Disparar o Databricks Job apos o upload"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: ingestao-api-open-meteo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingerir-e-disparar:
+    name: Ingerir Landing e disparar pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_JOB_ID: ${{ secrets.DATABRICKS_JOB_ID }}
+      DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG }}
+      DATABRICKS_SCHEMA: ${{ vars.DATABRICKS_SCHEMA }}
+      DATABRICKS_VOLUME: ${{ vars.DATABRICKS_VOLUME }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias da ingestao
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "requests>=2.31.0" "urllib3>=2.0.0"
+
+      - name: Validar secrets obrigatorios
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABRICKS_HOST:-}" ]; then
+            echo "::error::Secret DATABRICKS_HOST nao configurado."
+            exit 1
+          fi
+          if [ -z "${DATABRICKS_TOKEN:-}" ]; then
+            echo "::error::Secret DATABRICKS_TOKEN nao configurado."
+            exit 1
+          fi
+
+      - name: Ingerir Open-Meteo -> Volume do Unity Catalog
+        shell: bash
+        env:
+          IN_START_DATE: ${{ github.event.inputs.start_date }}
+          IN_END_DATE: ${{ github.event.inputs.end_date }}
+          IN_TRIGGER: ${{ github.event.inputs.trigger_job }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -n "${IN_START_DATE:-}" ]; then
+            args+=(--start-date "${IN_START_DATE}")
+          fi
+          if [ -n "${IN_END_DATE:-}" ]; then
+            args+=(--end-date "${IN_END_DATE}")
+          fi
+          if [ "${IN_TRIGGER:-}" = "false" ]; then
+            args+=(--no-trigger)
+          fi
+          python src/ingestao/00_landing_api_ingestion.py \
+            --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            "${args[@]}"
+
+      - name: Resumo do workflow
+        if: always()
+        shell: bash
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## Ingestao Open-Meteo -> Databricks"
+            echo ""
+            echo "- Run ID: \`${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\`"
+            echo "- Workflow: \`${GITHUB_WORKFLOW}\`"
+            echo "- Resultado: \`${JOB_STATUS}\`"
+            echo ""
+            echo "Consulte o Databricks Job configurado em DATABRICKS_JOB_ID e as tabelas do schema."
+          } >> "$GITHUB_STEP_SUMMARY"

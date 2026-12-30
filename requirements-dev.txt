@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Qualidade e testes rápidos (sem Spark/Java) usados no CI
+pyflakes>=3.2.0
+pytest>=7.4.0
+PyYAML>=6.0
+sqlglot>=25.0.0

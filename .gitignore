@@ -1,0 +1,42 @@
+# Byte-compiled / Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Databricks & DBFS local cache
+.databricks/
+.dbfs/
+*.dbfs
+
+# Credenciais e variaveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+
+# Dados locais / landing de teste
+data/
+landing/
+landing_local/
+tmp/
+*.parquet
+*.sqlite
+*.db
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
