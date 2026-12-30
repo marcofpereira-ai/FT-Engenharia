@@ -15,7 +15,7 @@ Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 **Status:** ✅ pipeline oficial executado com sucesso no Databricks
 (run inicial `654808806491368`; atualizações `864764909286386` e `567045615662366`,
 4 tarefas cada) · ✅ atualização diária agendada via GitHub Actions validada · 🧪 CI e
-**20 testes** passando · ✅ extra opcional: Parquet staging/exportação validado no
+**21 testes** passando · ✅ extra opcional: Parquet staging/exportação validado no
 Databricks · ✅ extra opcional: Genie **Marketing Performance** configurado
 e **5/5 perguntas** do benchmark validadas com dataset sintético de demonstração (não é
 requisito oficial do FT03) · ✅ extras opcionais com dados da API: **Climate Genie 5/5**
@@ -92,7 +92,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
   constraints Delta, retenção configurada e `VACUUM` opt-in.
 - **Parametrização:** widgets `catalogo`, `schema`, `volume`, `run_id`, `modo_carga`,
   `executar_manutencao`, `executar_vacuum` e `executar_ingestao` (no notebook de Landing).
-- **Qualidade:** `pytest` (20 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
+- **Qualidade:** `pytest` (21 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
   Actions a cada push/PR.
 
 ---
@@ -137,6 +137,10 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │   ├── test_assets.py
 │   ├── test_migration_scripts.py
 │   └── test_github_trigger.py
+├── databricks/
+│   ├── README.md                  # Guia de validação e explicação técnica das escolhas
+│   ├── validacao/                 # SQLs de comprovação (01..06)
+│   └── prints/                    # Inventário de prints e evidências visuais
 ├── docs/
 │   ├── runbook.md                 # Guia detalhado de execução/operação
 │   ├── genie/official_dataset_migration.md # Playbook de troca para o dado oficial
@@ -391,6 +395,8 @@ e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json)
 ![DAG do Job](docs/assets/dag.svg)
 
 - Resumo: [`docs/evidence/README.md`](docs/evidence/README.md)
+- Guia de validação no Databricks: [`databricks/README.md`](databricks/README.md)
+- Prints reais do workspace: [`databricks/prints/README.md`](databricks/prints/README.md)
 - Genie — configuração do Space: [`docs/evidence/genie_space_config.json`](docs/evidence/genie_space_config.json)
 - Genie — benchmark das 5 perguntas: [`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json)
 - Climate Genie — configuração e benchmark: [`docs/evidence/climate_genie_space_config.json`](docs/evidence/climate_genie_space_config.json) e [`docs/evidence/climate_genie_benchmark_results.json`](docs/evidence/climate_genie_benchmark_results.json)
@@ -411,6 +417,7 @@ e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json)
 | Documento | Conteúdo |
 |---|---|
 | [`README.md`](README.md) | Visão geral, quick start, resultados e links |
+| [`databricks/README.md`](databricks/README.md) | Guia de validação no Databricks, mapa requisito → evidência e escolhas técnicas |
 | [`docs/runbook.md`](docs/runbook.md) | Guia detalhado de execução e operação |
 | [`spec.md`](spec.md) | Arquitetura, contratos, DDL/dicionário e governança |
 | [`prd.md`](prd.md) | Requisitos funcionais, não funcionais e critérios de aceite |

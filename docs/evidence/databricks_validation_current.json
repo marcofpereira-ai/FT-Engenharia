@@ -1,0 +1,506 @@
+{
+  "counts": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "tabela",
+      "linhas"
+    ],
+    "rows": [
+      [
+        "bronze_localidades",
+        "72"
+      ],
+      [
+        "bronze_clima_diario",
+        "72"
+      ],
+      [
+        "silver_localidades",
+        "18"
+      ],
+      [
+        "silver_clima_diario",
+        "126"
+      ],
+      [
+        "gold_dim_localidade",
+        "18"
+      ],
+      [
+        "gold_dim_tempo",
+        "7"
+      ],
+      [
+        "gold_fato_clima_diario",
+        "126"
+      ],
+      [
+        "gold_resumo_meteorologico",
+        "12"
+      ],
+      [
+        "extra_parquet_staging_clima_diario",
+        "126"
+      ]
+    ],
+    "error": ""
+  },
+  "history_silver": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "version",
+      "timestamp",
+      "operation",
+      "operationParameters"
+    ],
+    "rows": [
+      [
+        "155",
+        "2026-12-30T21:09:10.934Z",
+        "ADD CONSTRAINT",
+        "{\"name\":\"chk_silver_clima_temperatura\",\"expr\":\"(temperatura_maxima_c IS NULL OR temperatura_maxima_c BETWEEN -90 AND 70) AND (temperatura_minima_c IS NULL OR temperatura_minima_c BETWEEN -90 AND 70)\"}"
+      ],
+      [
+        "154",
+        "2026-12-30T21:09:10.007Z",
+        "DROP CONSTRAINT",
+        "{\"name\":\"chk_silver_clima_temperatura\",\"expr\":\"(temperatura_maxima_c IS NULL OR temperatura_maxima_c BETWEEN -90 AND 70) AND (temperatura_minima_c IS NULL OR temperatura_minima_c BETWEEN -90 AND 70)\",\"existed\":\"true\"}"
+      ],
+      [
+        "153",
+        "2026-12-30T21:09:09.360Z",
+        "ADD CONSTRAINT",
+        "{\"name\":\"chk_silver_clima_chuva\",\"expr\":\"(precipitacao_total_mm IS NULL OR precipitacao_total_mm >= 0) AND (horas_precipitacao IS NULL OR horas_precipitacao BETWEEN 0 AND 24)\"}"
+      ],
+      [
+        "152",
+        "2026-12-30T21:09:08.424Z",
+        "DROP CONSTRAINT",
+        "{\"name\":\"chk_silver_clima_chuva\",\"expr\":\"(precipitacao_total_mm IS NULL OR precipitacao_total_mm >= 0) AND (horas_precipitacao IS NULL OR horas_precipitacao BETWEEN 0 AND 24)\",\"existed\":\"true\"}"
+      ],
+      [
+        "151",
+        "2026-12-30T21:09:07.435Z",
+        "ADD CONSTRAINT",
+        "{\"name\":\"chk_silver_clima_coordenadas\",\"expr\":\"(latitude_grade IS NULL OR latitude_grade BETWEEN -90 AND 90) AND (longitude_grade IS NULL OR longitude_grade BETWEEN -180 AND 180)\"}"
+      ]
+    ],
+    "error": ""
+  },
+  "history_gold": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "version",
+      "timestamp",
+      "operation"
+    ],
+    "rows": [
+      [
+        "91",
+        "2026-12-30T21:10:15.423Z",
+        "SET TBLPROPERTIES"
+      ],
+      [
+        "90",
+        "2026-12-30T21:09:59.307Z",
+        "CHANGE COLUMN"
+      ],
+      [
+        "89",
+        "2026-12-30T21:09:58.801Z",
+        "CHANGE COLUMN"
+      ],
+      [
+        "88",
+        "2026-12-30T21:09:58.315Z",
+        "CHANGE COLUMN"
+      ],
+      [
+        "87",
+        "2026-12-30T21:09:57.833Z",
+        "CHANGE COLUMN"
+      ]
+    ],
+    "error": ""
+  },
+  "props_gold_fato": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "key",
+      "value"
+    ],
+    "rows": [
+      [
+        "clusterByAuto",
+        "true"
+      ],
+      [
+        "clusteringColumns",
+        "[]"
+      ],
+      [
+        "delta.checkpointPolicy",
+        "v2"
+      ],
+      [
+        "delta.deletedFileRetentionDuration",
+        "interval 7 days"
+      ],
+      [
+        "delta.enableDeletionVectors",
+        "true"
+      ],
+      [
+        "delta.enableInCommitTimestamps",
+        "true"
+      ],
+      [
+        "delta.enableRowTracking",
+        "true"
+      ],
+      [
+        "delta.feature.appendOnly",
+        "supported"
+      ],
+      [
+        "delta.feature.catalogManaged",
+        "supported"
+      ],
+      [
+        "delta.feature.clustering",
+        "supported"
+      ],
+      [
+        "delta.feature.deletionVectors",
+        "supported"
+      ],
+      [
+        "delta.feature.domainMetadata",
+        "supported"
+      ],
+      [
+        "delta.feature.inCommitTimestamp",
+        "supported"
+      ],
+      [
+        "delta.feature.invariants",
+        "supported"
+      ],
+      [
+        "delta.feature.rowTracking",
+        "supported"
+      ],
+      [
+        "delta.feature.v2Checkpoint",
+        "supported"
+      ],
+      [
+        "delta.feature.vacuumProtocolCheck",
+        "supported"
+      ],
+      [
+        "delta.logRetentionDuration",
+        "interval 30 days"
+      ],
+      [
+        "delta.minReaderVersion",
+        "3"
+      ],
+      [
+        "delta.minWriterVersion",
+        "7"
+      ]
+    ],
+    "error": ""
+  },
+  "props_silver_clima": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "key",
+      "value"
+    ],
+    "rows": [
+      [
+        "clusterByAuto",
+        "true"
+      ],
+      [
+        "clusteringColumns",
+        "[]"
+      ],
+      [
+        "delta.checkpointPolicy",
+        "v2"
+      ],
+      [
+        "delta.constraints.chk_silver_clima_chuva",
+        "(precipitacao_total_mm IS NULL OR precipitacao_total_mm >= 0) AND (horas_precipitacao IS NULL OR horas_precipitacao BETWEEN 0 AND 24)"
+      ],
+      [
+        "delta.constraints.chk_silver_clima_coordenadas",
+        "(latitude_grade IS NULL OR latitude_grade BETWEEN -90 AND 90) AND (longitude_grade IS NULL OR longitude_grade BETWEEN -180 AND 180)"
+      ],
+      [
+        "delta.constraints.chk_silver_clima_temperatura",
+        "(temperatura_maxima_c IS NULL OR temperatura_maxima_c BETWEEN -90 AND 70) AND (temperatura_minima_c IS NULL OR temperatura_minima_c BETWEEN -90 AND 70)"
+      ],
+      [
+        "delta.enableDeletionVectors",
+        "true"
+      ],
+      [
+        "delta.enableInCommitTimestamps",
+        "true"
+      ],
+      [
+        "delta.enableRowTracking",
+        "true"
+      ],
+      [
+        "delta.feature.appendOnly",
+        "supported"
+      ],
+      [
+        "delta.feature.catalogManaged",
+        "supported"
+      ],
+      [
+        "delta.feature.checkConstraints",
+        "supported"
+      ],
+      [
+        "delta.feature.clustering",
+        "supported"
+      ],
+      [
+        "delta.feature.deletionVectors",
+        "supported"
+      ],
+      [
+        "delta.feature.domainMetadata",
+        "supported"
+      ],
+      [
+        "delta.feature.inCommitTimestamp",
+        "supported"
+      ],
+      [
+        "delta.feature.invariants",
+        "supported"
+      ],
+      [
+        "delta.feature.rowTracking",
+        "supported"
+      ],
+      [
+        "delta.feature.v2Checkpoint",
+        "supported"
+      ],
+      [
+        "delta.feature.vacuumProtocolCheck",
+        "supported"
+      ]
+    ],
+    "error": ""
+  },
+  "detail_gold_fato": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "format",
+      "id",
+      "name",
+      "description",
+      "location",
+      "createdAt",
+      "lastModified",
+      "partitionColumns",
+      "clusteringColumns",
+      "numFiles",
+      "sizeInBytes",
+      "properties",
+      "minReaderVersion",
+      "minWriterVersion",
+      "tableFeatures",
+      "statistics",
+      "clusterByAuto"
+    ],
+    "rows": [
+      [
+        "delta",
+        "018b901d-dcc8-4e95-b579-6d5c490be42d",
+        "workspace.pipeline_medallion.gold_fato_clima_diario",
+        "Fato diario de clima da camada Gold: uma linha por id_localidade e data, com chaves para as dimensoes Gold.",
+        "",
+        "2026-12-30T21:09:36.748Z",
+        "2026-12-30T21:10:16.000Z",
+        "[]",
+        "[]",
+        "1",
+        "7626",
+        "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.deletedFileRetentionDuration\":\"interval 7 days\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.logRetentionDuration\":\"interval 30 days\",\"io.unitycatalog.metastoreId\":\"74aa0ba8-37ad-4004-b840-99d6997e493b\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"19082669-7782-4a18-b473-6aebbd7b53fc\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-9fecec49-2d17-4624-8ed3-e878e391eaf6\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-8bfe2898-f3df-49f3-a5e2-9995069a0d67\",\"delta.enableInCommitTimestamps\":\"true\"}",
+        "3",
+        "7",
+        "[\"appendOnly\",\"catalogManaged\",\"clustering\",\"deletionVectors\",\"domainMetadata\",\"inCommitTimestamp\",\"invariants\",\"rowTracking\",\"v2Checkpoint\",\"vacuumProtocolCheck\"]",
+        "{\"numRowsDeletedByDeletionVectors\":\"0\",\"numDeletionVectors\":\"0\"}",
+        "true"
+      ]
+    ],
+    "error": ""
+  },
+  "detail_parquet_extra": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "format",
+      "id",
+      "name",
+      "description",
+      "location",
+      "createdAt",
+      "lastModified",
+      "partitionColumns",
+      "clusteringColumns",
+      "numFiles",
+      "sizeInBytes",
+      "properties",
+      "minReaderVersion",
+      "minWriterVersion",
+      "tableFeatures",
+      "statistics",
+      "clusterByAuto"
+    ],
+    "rows": [
+      [
+        "delta",
+        "1359f54d-aa8e-471c-b021-1d5f06abfa11",
+        "workspace.pipeline_medallion.extra_parquet_staging_clima_diario",
+        "Tabela Delta opcional criada a partir do Parquet de staging do clima diario. Nao faz parte do DAG oficial; use para validar Parquet -> Delta.",
+        "",
+        "2026-12-30T21:19:34.288Z",
+        "2026-12-30T21:19:37.000Z",
+        "[]",
+        "[]",
+        "1",
+        "9849",
+        "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"io.unitycatalog.metastoreId\":\"74aa0ba8-37ad-4004-b840-99d6997e493b\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"7b3ca0c1-357f-4f3e-91d1-a3092a9d70be\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-aed25c94-bbc4-43bb-9eb2-5e05b04b8a28\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-cbf557c4-f12e-4792-9b65-1a138cb2ea30\",\"delta.enableInCommitTimestamps\":\"true\"}",
+        "3",
+        "7",
+        "[\"appendOnly\",\"catalogManaged\",\"clustering\",\"deletionVectors\",\"domainMetadata\",\"inCommitTimestamp\",\"invariants\",\"rowTracking\",\"v2Checkpoint\",\"vacuumProtocolCheck\"]",
+        "{\"numRowsDeletedByDeletionVectors\":\"0\",\"numDeletionVectors\":\"0\"}",
+        "true"
+      ]
+    ],
+    "error": ""
+  },
+  "all_tables": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "table_name",
+      "table_type",
+      "comment"
+    ],
+    "rows": [
+      [
+        "bronze_clima_diario",
+        "MANAGED",
+        "Camada Bronze da API Open-Meteo (forecast diario): resposta bruta fiel por arquivo, com metadados de auditoria e location_id extraido do nome do arquivo. Formato Delta Lake."
+      ],
+      [
+        "bronze_localidades",
+        "MANAGED",
+        "Camada Bronze da API Open-Meteo (geocoding): resposta bruta fiel por arquivo, com metadados de auditoria da extracao. Formato Delta Lake."
+      ],
+      [
+        "extra_parquet_staging_clima_diario",
+        "MANAGED",
+        "Tabela Delta opcional criada a partir do Parquet de staging do clima diario. Nao faz parte do DAG oficial; use para validar Parquet -> Delta."
+      ],
+      [
+        "gold_dim_localidade",
+        "MANAGED",
+        "Dimensao de localidades da camada Gold: uma linha por id_localidade, com atributos geograficos e fuso horario."
+      ],
+      [
+        "gold_dim_tempo",
+        "MANAGED",
+        "Dimensao de tempo da camada Gold: calendario continuo cobrindo o minimo e o maximo de datas observadas."
+      ],
+      [
+        "gold_fato_clima_diario",
+        "MANAGED",
+        "Fato diario de clima da camada Gold: uma linha por id_localidade e data, com chaves para as dimensoes Gold."
+      ],
+      [
+        "gold_resumo_meteorologico",
+        "MANAGED",
+        "Resumo mensal de clima por fuso horario, com metricas derivadas, acumulados e rankings, pronto para BI e Genie."
+      ],
+      [
+        "silver_clima_diario",
+        "MANAGED",
+        "Fato diario de clima por localidade (Open-Meteo): uma linha por id_localidade e data. Tratada, tipada e atualizada por MERGE incremental."
+      ],
+      [
+        "silver_localidades",
+        "MANAGED",
+        "Dimensao limpa de localidades da API Open-Meteo (geocoding), uma linha por id_localidade. Atualizada por MERGE incremental."
+      ]
+    ],
+    "error": ""
+  },
+  "column_comments": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "table_name",
+      "colunas",
+      "comentadas"
+    ],
+    "rows": [
+      [
+        "bronze_clima_diario",
+        "14",
+        "10"
+      ],
+      [
+        "bronze_localidades",
+        "6",
+        "6"
+      ],
+      [
+        "extra_parquet_staging_clima_diario",
+        "19",
+        "5"
+      ],
+      [
+        "gold_dim_localidade",
+        "11",
+        "11"
+      ],
+      [
+        "gold_dim_tempo",
+        "7",
+        "7"
+      ],
+      [
+        "gold_fato_clima_diario",
+        "13",
+        "13"
+      ],
+      [
+        "gold_resumo_meteorologico",
+        "21",
+        "21"
+      ],
+      [
+        "silver_clima_diario",
+        "18",
+        "18"
+      ],
+      [
+        "silver_localidades",
+        "15",
+        "15"
+      ]
+    ],
+    "error": ""
+  }
+}

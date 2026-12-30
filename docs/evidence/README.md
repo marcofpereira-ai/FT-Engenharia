@@ -162,6 +162,16 @@ foi executado em um Job temporário (removido depois), fora do DAG oficial:
 As tabelas oficiais do pipeline não foram alteradas. Evidência:
 [`parquet_optional_validation.json`](parquet_optional_validation.json).
 
+## Validação do guia `databricks/` (30/12/2026)
+
+Os seis scripts de leitura de [`databricks/validacao/`](../../databricks/validacao)
+foram executados com sucesso no SQL Warehouse `5501c13ea10c94cd` em 30/12/2026. A saída
+consolidada (contagens, histórico Delta, propriedades de retenção, detalhes das tabelas,
+comentários de tabelas/colunas e versão de Time Travel) está em
+[`databricks_validation_current.json`](databricks_validation_current.json).
+O roteiro interpretado e a explicação técnica das escolhas estão em
+[`databricks/README.md`](../../databricks/README.md).
+
 ## Arquivos de evidência
 
 - [`job_config.json`](job_config.json) — configuração do Job, tarefas, dependências,
@@ -179,6 +189,8 @@ As tabelas oficiais do pipeline não foram alteradas. Evidência:
   extrações após as atualizações agendadas.
 - [`parquet_optional_validation.json`](parquet_optional_validation.json) — validação do
   notebook opcional de Parquet (staging, tabela Delta opcional e export Gold).
+- [`databricks_validation_current.json`](databricks_validation_current.json) — saída
+  consolidada dos SQLs do guia `databricks/` (contagens, histórico, retenção e UC).
 
 ## Extra opcional — Genie Marketing Performance (dataset sintético; não exigido pelo FT03)
 

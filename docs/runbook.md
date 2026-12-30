@@ -2,6 +2,8 @@
 
 > **Guia detalhado de execução e operação.** Para a visão geral do projeto, resultados,
 > arquitetura e quick start, consulte o [`README.md`](../README.md).
+> Para a comprovação passo a passo no Databricks, consulte o
+> [`databricks/README.md`](../databricks/README.md).
 > O bloco Marketing Genie é um **extra opcional** baseado em materiais complementares;
 > os requisitos oficiais do FT03 são o pipeline medalhão, o Workflow e as evidências.
 
@@ -398,7 +400,7 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
 
 ### 4.8 Validação local e no Databricks
 
-- **Testes rápidos:** 20 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
+- **Testes rápidos:** 21 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
   (slug, `.env`, URL da Files API, payload do `run-now`), layout, SQL do Trusted Asset
   (`sqlglot`), YAML dos workflows e compilação dos fontes.
 - **Ingestão real Open-Meteo:** duas extrações locais com 4 cidades

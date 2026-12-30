@@ -75,6 +75,21 @@ def test_parquet_optional_notebook_is_documented_and_serverless_friendly():
     assert "05_parquet_staging_export.py" in runbook
 
 
+def test_databricks_validation_pack_exists_and_is_indexed():
+    guide = (ROOT / "databricks/README.md").read_text(encoding="utf-8")
+    sql_files = sorted((ROOT / "databricks/validacao").glob("*.sql"))
+    assert len(sql_files) == 6
+    assert all(path.stat().st_size > 0 for path in sql_files)
+    assert "Guia de validação" in guide
+    assert "Time Travel" in guide
+    assert "Parquet opcional" in guide
+    assert (ROOT / "databricks/prints/README.md").is_file()
+    prints = sorted((ROOT / "databricks/prints").glob("*.png"))
+    assert len(prints) == 8
+    assert all(path.stat().st_size > 10000 for path in prints)
+    assert "databricks/README.md" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
 def test_python_sources_compile():
     import py_compile
 
