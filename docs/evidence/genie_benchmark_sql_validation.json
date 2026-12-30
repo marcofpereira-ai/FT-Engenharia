@@ -1,0 +1,204 @@
+{
+  "trusted": {
+    "columns": [
+      "campaign_name",
+      "channel",
+      "spend",
+      "leads",
+      "customers",
+      "cac",
+      "paid_net_revenue",
+      "return_on_spend",
+      "churn_pct"
+    ],
+    "rows": [
+      [
+        "Re-engagement Emails",
+        "Email",
+        "450",
+        "12",
+        "5",
+        "90.0",
+        "900.0",
+        "2.0",
+        "20.0"
+      ],
+      [
+        "Product Webinar Series",
+        "Events",
+        "16125",
+        "780",
+        "125",
+        "129.0",
+        "32250.0",
+        "2.0",
+        "22.4"
+      ],
+      [
+        "Reseller Referral Program",
+        "Partner",
+        "219000",
+        "4264",
+        "1000",
+        "219.0",
+        "438000.0",
+        "2.0",
+        "20.7"
+      ],
+      [
+        "Brand Search",
+        "Paid Search",
+        "7100",
+        "306",
+        "100",
+        "71.0",
+        "14200.0",
+        "2.0",
+        "21.0"
+      ],
+      [
+        "Generic Search",
+        "Paid Search",
+        "32100",
+        "987",
+        "100",
+        "321.0",
+        "64200.0",
+        "2.0",
+        "17.0"
+      ],
+      [
+        "Marketplace Listing",
+        "Partner",
+        "34400",
+        "538",
+        "200",
+        "172.0",
+        "68800.0",
+        "2.0",
+        "26.5"
+      ],
+      [
+        "LinkedIn Sponsored Content",
+        "Social Media",
+        "385000",
+        "10421",
+        "1000",
+        "385.0",
+        "770000.0",
+        "2.0",
+        "18.1"
+      ],
+      [
+        "Newsletter Nurture",
+        "Email",
+        "20000",
+        "385",
+        "500",
+        "40.0",
+        "40000.0",
+        "2.0",
+        "24.6"
+      ],
+      [
+        "Facebook Lead Ads",
+        "Social Media",
+        "489000",
+        "23036",
+        "1000",
+        "489.0",
+        "679710.0",
+        "1.39",
+        "20.3"
+      ],
+      [
+        "Competitor Keywords",
+        "Paid Search",
+        "892000",
+        "13998",
+        "1000",
+        "892.0",
+        "936600.0",
+        "1.05",
+        "24.1"
+      ],
+      [
+        "YouTube Pre-roll",
+        "Social Media",
+        "1483000",
+        "26902",
+        "1000",
+        "1483.0",
+        "1245720.0",
+        "0.84",
+        "21.1"
+      ],
+      [
+        "Virtual Industry Summit",
+        "Events",
+        "2714000",
+        "102783",
+        "1000",
+        "2714.0",
+        "2062640.0",
+        "0.76",
+        "12.1"
+      ]
+    ]
+  },
+  "q3": {
+    "columns": [
+      "spend_jul_dez_2025"
+    ],
+    "rows": [
+      [
+        "449159"
+      ]
+    ]
+  },
+  "q5": {
+    "columns": [
+      "campaign_name",
+      "cac",
+      "spend_2025",
+      "customers_2025"
+    ],
+    "rows": [
+      [
+        "Virtual Industry Summit",
+        "2714.0",
+        "203323",
+        "90"
+      ],
+      [
+        "YouTube Pre-roll",
+        "1483.0",
+        "191347",
+        "152"
+      ],
+      [
+        "Competitor Keywords",
+        "892.0",
+        "157068",
+        "190"
+      ]
+    ],
+    "note": "Agregacao por campanha antes do join (totalling before joining) evita inflar spend por fan-out."
+  },
+  "q5_totals": {
+    "columns": [
+      "economia_custosas_2025",
+      "clientes_perdidos",
+      "gasto_total_2025",
+      "clientes_campanhas_2025"
+    ],
+    "rows": [
+      [
+        "551738",
+        "432",
+        "849978",
+        "2143"
+      ]
+    ]
+  }
+}

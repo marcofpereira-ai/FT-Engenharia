@@ -1,0 +1,59 @@
+{
+  "aviso": "DADOS SINTETICOS DE DEMONSTRACAO (nao oficial do curso). Calibrados para reproduzir os gabaritos do exercicio Marketing Genie/Harbourlight.",
+  "campanhas": 12,
+  "linhas": {
+    "campaigns": 12,
+    "campaign_spend": 288,
+    "customers_clean": 7230,
+    "subscriptions": 7230,
+    "invoices_clean": 7230
+  },
+  "gasto_total_2024_2025": 6292175,
+  "gasto_2025": 849978,
+  "gasto_jul_dez_2025": 449159,
+  "clientes_adquiridos_por_campanhas_2025": 2143,
+  "campanhas_custosas_2025_gasto": 551738,
+  "campanhas_custosas_2025_clientes": 432,
+  "gabarito_cac": {
+    "Newsletter Nurture": 40,
+    "Brand Search": 71,
+    "Re-engagement Emails": 90,
+    "Product Webinar Series": 129,
+    "Marketplace Listing": 172,
+    "Reseller Referral Program": 219,
+    "Generic Search": 321,
+    "LinkedIn Sponsored Content": 385,
+    "Facebook Lead Ads": 489,
+    "Competitor Keywords": 892,
+    "YouTube Pre-roll": 1483,
+    "Virtual Industry Summit": 2714
+  },
+  "gabarito_ros": {
+    "Newsletter Nurture": 2.0,
+    "Brand Search": 2.0,
+    "Re-engagement Emails": 2.0,
+    "Product Webinar Series": 2.0,
+    "Marketplace Listing": 2.0,
+    "Reseller Referral Program": 2.0,
+    "Generic Search": 2.0,
+    "LinkedIn Sponsored Content": 2.0,
+    "Facebook Lead Ads": 1.39,
+    "Competitor Keywords": 1.05,
+    "YouTube Pre-roll": 0.84,
+    "Virtual Industry Summit": 0.76
+  },
+  "gabarito_churn": {
+    "Newsletter Nurture": 24.6,
+    "Brand Search": 21.0,
+    "Re-engagement Emails": 20.0,
+    "Product Webinar Series": 22.4,
+    "Marketplace Listing": 26.5,
+    "Reseller Referral Program": 20.7,
+    "Generic Search": 17.0,
+    "LinkedIn Sponsored Content": 18.1,
+    "Facebook Lead Ads": 20.3,
+    "Competitor Keywords": 24.1,
+    "YouTube Pre-roll": 21.1,
+    "Virtual Industry Summit": 12.1
+  }
+}

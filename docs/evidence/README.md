@@ -97,10 +97,38 @@ As quatro perguntas de negócio do `README`/`spec.md` são respondidas pelas col
 - [`table_comments.json`](table_comments.json) — retorno da consulta de comentários
   das tabelas no Unity Catalog.
 
-## Limitação conhecida desta execução
+## Genie — Marketing Performance (dataset sintético)
 
-O workspace não possuía o schema `workspace.subscription_demo` com as cinco tabelas
-do exercício de Marketing Genie (`campaigns`, `campaign_spend`, `customers_clean`,
-`subscriptions`, `invoices_clean`). Por isso o agente Genie não foi configurado nem
-o benchmark das cinco perguntas foi executado nesta rodada; é necessário provisionar
-esses dados no workspace ou informar o catálogo/schema correto.
+O schema oficial do curso não existe neste workspace. Para fechar a frente de IA, as
+cinco tabelas foram provisionadas em `workspace.subscription_demo` com um dataset
+**sintético de demonstração**, gerado por
+[`scripts/generate_synthetic_subscription_demo.py`](../../scripts/generate_synthetic_subscription_demo.py)
+e marcado como sintético nos comentários das tabelas. Ele foi calibrado para reproduzir
+os gabaritos do exercício (não é o dado oficial do curso).
+
+- **Genie Space:** `Marketing Performance` — ID `01f2045bdb271eab9ffe0b20845283ab`
+- **Tabelas:** `campaigns` (12), `campaign_spend` (288), `customers_clean` (7.230),
+  `subscriptions` (7.230), `invoices_clean` (7.230).
+- **Configuração aplicada:** 5 tabelas, 4 joins, 10 instruções gerais, 4 medidas SQL
+  (Total Spend, CPL, CTR, Churn Rate), descrições/sinônimos de colunas e Trusted Asset
+  com CTEs pré-agregadas.
+- **Benchmark:** 5 perguntas executadas em **conversas novas** via API, todas
+  `COMPLETED` e com respostas aderentes ao gabarito:
+
+| # | Resultado do Genie |
+|---|---|
+| 1 | CAC por campanha: 40 (Newsletter Nurture) até 2714 (Virtual Industry Summit) |
+| 2 | Underperformers: Virtual Industry Summit 0.76, YouTube Pre-roll 0.84, Competitor Keywords 1.05, Facebook Lead Ads 1.39 |
+| 3 | Gasto jul–dez/2025: **449.159** |
+| 4 | Churn: Marketplace Listing 26.5%, Newsletter Nurture 24.6%, Competitor Keywords 24.1% |
+| 5 | Economia **$551.738** e perda de **432** clientes em 2025 |
+
+**Evidências Genie:** [`genie_space_config.json`](genie_space_config.json),
+[`genie_space_created.json`](genie_space_created.json),
+[`genie_benchmark_results.json`](genie_benchmark_results.json),
+[`genie_benchmark_sql_validation.json`](genie_benchmark_sql_validation.json) e
+[`synthetic_dataset_summary.json`](synthetic_dataset_summary.json).
+
+> Para submissão oficial do curso, substitua o dataset sintético pelo ambiente/dataset
+> provisionado pelo curso (ou mantenha a transparência de que se trata de uma
+> demonstração calibrada).

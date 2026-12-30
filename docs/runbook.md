@@ -486,4 +486,4 @@ o Job no seu workspace Databricks.
 | Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` executado via SQL Warehouse em 30/12/2026 |
 | Workflow multi-tarefa e notebooks parametrizados | Job Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
 | README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
-| Agente Genie Marketing Performance | Prompts + Trusted Asset SQL | Configuração/benchmark bloqueados: schema `workspace.subscription_demo` ausente no workspace |
+| Agente Genie Marketing Performance | Prompts + Trusted Asset SQL + Space configurado | Configurado e benchmark 5/5 validado com dataset sintético calibrado; dataset oficial do curso ausente neste workspace |

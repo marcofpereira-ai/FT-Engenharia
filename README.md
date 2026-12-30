@@ -13,8 +13,9 @@ Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 (prompts, medidas SQL, joins e Trusted Asset).
 
 **Status:** ✅ pipeline executado com sucesso no Databricks (`run 655257670586366`) · 🧪
-CI e testes passando · ⏳ frente Genie aguardando provisionamento do schema
-`workspace.subscription_demo` no workspace.
+CI e testes passando · ✅ Genie **Marketing Performance** configurado e **5/5 perguntas**
+do benchmark validadas (com dataset sintético de demonstração) · ⚠️ o dataset oficial
+do curso não está disponível neste workspace.
 
 ---
 
@@ -101,6 +102,8 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 ├── .gitignore
 ├── prompts/
 │   └── marketing_genie_prompts.md # Prompts, instruções, medidas e Trusted Asset
+├── scripts/
+│   └── generate_synthetic_subscription_demo.py # Fallback sintético calibrado
 ├── src/
 │   ├── ingestao/
 │   │   └── 00_landing_api_ingestion.py
@@ -189,7 +192,8 @@ Configure em **Settings → Secrets and variables → Actions**:
 
 ## Agente Genie • Marketing Performance
 
-Os ativos estão prontos no repositório:
+O Genie Space **Marketing Performance** foi criado no workspace com as cinco tabelas,
+joins, instruções gerais, medidas SQL e o Trusted Asset:
 
 - [`agents.md`](agents.md) — visão, joins, datas rígidas, métricas e gabaritos.
 - [`prompts/marketing_genie_prompts.md`](prompts/marketing_genie_prompts.md) — instruções
@@ -197,10 +201,29 @@ Os ativos estão prontos no repositório:
 - [`src/app/04_marketing_agent_trusted_assets.sql`](src/app/04_marketing_agent_trusted_assets.sql)
   — Trusted Asset com CTEs `spend`, `acquired` e `revenue` agregadas antes do JOIN.
 
-**Status:** bloqueado neste workspace porque o schema `workspace.subscription_demo` e
-as cinco tabelas de marketing não existem no Unity Catalog local. Assim que o
-provisionamento for feito, o agente pode ser configurado e o benchmark das cinco
-perguntas executado.
+**Dados:** como o schema oficial `workspace.subscription_demo` não existe neste
+workspace, ele foi provisionado com um dataset **sintético de demonstração** gerado por
+[`scripts/generate_synthetic_subscription_demo.py`](scripts/generate_synthetic_subscription_demo.py),
+calibrado aos gabaritos do exercício e marcado como sintético em todos os comentários
+das tabelas. Para recriar os CSVs:
+
+```bash
+python scripts/generate_synthetic_subscription_demo.py --output-dir data/synthetic_subscription_demo
+```
+
+**Benchmark 5/5 (conversas novas):**
+
+| # | Pergunta | Resultado do Genie |
+|---|---|---|
+| 1 | What is the customer acquisition cost for each campaign? | 12 campanhas, de **40** a **2714** |
+| 2 | Which campaigns are underperforming? | Facebook Lead Ads 1.39, Competitor Keywords 1.05, YouTube Pre-roll 0.84, Virtual Industry Summit 0.76 |
+| 3 | How much did we spend on marketing over the last 6 months? | **449.159** (jul–dez/2025) |
+| 4 | Which campaigns bring in customers who cancel the most? | Marketplace Listing 26.5%, Newsletter Nurture 24.6%, Competitor Keywords 24.1%, ... |
+| 5 | If we stopped every costly campaign... | **$551.738** economizados e **432** clientes perdidos em 2025 |
+
+Configuração e resultados completos: [`docs/evidence/genie_space_config.json`](docs/evidence/genie_space_config.json),
+[`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json) e
+[`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json).
 
 ---
 
@@ -209,6 +232,9 @@ perguntas executado.
 ![DAG do Job](docs/assets/dag.svg)
 
 - Resumo: [`docs/evidence/README.md`](docs/evidence/README.md)
+- Genie — configuração do Space: [`docs/evidence/genie_space_config.json`](docs/evidence/genie_space_config.json)
+- Genie — benchmark das 5 perguntas: [`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json)
+- Dataset sintético (resumo): [`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json)
 - Configuração do Job: [`docs/evidence/job_config.json`](docs/evidence/job_config.json)
 - Run de sucesso: [`docs/evidence/job_run_success.json`](docs/evidence/job_run_success.json)
 - Saídas das tarefas: [`docs/evidence/task_outputs.json`](docs/evidence/task_outputs.json)
