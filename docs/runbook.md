@@ -398,7 +398,7 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
 
 ### 4.8 Validação local e no Databricks
 
-- **Testes rápidos:** 18 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
+- **Testes rápidos:** 20 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
   (slug, `.env`, URL da Files API, payload do `run-now`), layout, SQL do Trusted Asset
   (`sqlglot`), YAML dos workflows e compilação dos fontes.
 - **Ingestão real Open-Meteo:** duas extrações locais com 4 cidades
@@ -424,6 +424,76 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
   18/7/126/12; evidências em [`docs/evidence/README.md`](evidence/README.md).
 - **Evidências:** [`docs/evidence/README.md`](evidence/README.md) e arquivos JSON
   de configuração do Job/run/saídas das tarefas/comentários.
+
+### 4.9 Extra opcional — Parquet staging/exportação
+
+O notebook [`src/extras/05_parquet_staging_export.py`](../src/extras/05_parquet_staging_export.py)
+é **opcional e não integra o DAG oficial** `00_Landing_Ingestion → 01_Bronze_Layer →
+02_Silver_Layer → 03_Gold_Layer`. Ele existe para demonstrar Parquet no Lakehouse e
+interoperabilidade; o pipeline oficial continua em Delta (que já usa Parquet
+internamente).
+
+Importe o arquivo como notebook no workspace (ou use o Git folder) e execute com os
+widgets:
+
+| Widget | Default | Descrição |
+|---|---|---|
+| `catalogo` | `workspace` | Catálogo do Unity Catalog. |
+| `schema` | `pipeline_medallion` | Schema das tabelas. |
+| `volume` | `landing_raw_volume` | Volume onde o Parquet será gravado. |
+| `operacao` | `staging_clima` | `staging_clima` ou `export_gold`. |
+| `run_id` | vazio | Filtro opcional de extração no `staging_clima`; vazio usa todas. |
+| `criar_tabela_delta` | `true` | Cria/atualiza a Delta opcional a partir do Parquet de staging. |
+
+**`staging_clima`:** lê `bronze_clima_diario`, explode `daily.time` com `posexplode`,
+deduplica por `id_localidade` + `data` (carga mais recente) e grava Parquet com
+compressão `snappy`, particionado por `ano`/`mes`, em:
+
+```text
+/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_staging/clima_diario/
+```
+
+Se `criar_tabela_delta=true`, registra o Parquet como Delta:
+
+```sql
+CREATE OR REPLACE TABLE workspace.pipeline_medallion.extra_parquet_staging_clima_diario
+USING DELTA
+AS SELECT * FROM parquet.`/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_staging/clima_diario/`;
+```
+
+**`export_gold`:** exporta `gold_dim_localidade`, `gold_dim_tempo`,
+`gold_fato_clima_diario` e `gold_resumo_meteorologico` para:
+
+```text
+/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_export/<tabela>/
+```
+
+Validação rápida dos resultados:
+
+```sql
+-- Contagem do Parquet de staging
+SELECT COUNT(*) AS linhas
+FROM parquet.`/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_staging/clima_diario/`;
+
+-- Equivalência Parquet staging x Delta opcional
+SELECT COUNT(*) FROM workspace.pipeline_medallion.extra_parquet_staging_clima_diario;
+DESCRIBE DETAIL workspace.pipeline_medallion.extra_parquet_staging_clima_diario;
+
+-- Contagem de um export Gold
+SELECT COUNT(*) AS linhas
+FROM parquet.`/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_export/gold_fato_clima_diario/`;
+```
+
+Para copiar arquivos Parquet para uma Delta existente de forma incremental, a alternativa
+é `COPY INTO <tabela_delta> FROM '<caminho>' FILEFORMAT = PARQUET` (o destino precisa
+ser Delta e a tabela precisa existir). Neste notebook usamos `CREATE OR REPLACE TABLE`
+porque o staging é derivado e pode ser reconstruído.
+
+**Validação real em 30/12/2026:** Job temporário de validação executou
+`staging_clima` (run `134678561362069`) e `export_gold` (run `1071669251988702`),
+ambos `SUCCESS`; Parquet de staging com 126 linhas, Delta opcional com 126 linhas e
+export Gold 18/7/126/12, igual às tabelas de origem. Evidência:
+[`parquet_optional_validation.json`](evidence/parquet_optional_validation.json).
 
 ---
 

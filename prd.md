@@ -55,6 +55,9 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
 - Genie "Clima Brasil — Open-Meteo" com metadados, regras, medidas e Trusted Asset
   sobre a Gold do pipeline.
 - Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)" criado via Lakeview API.
+- Notebook opcional de Parquet staging/exportação (`src/extras/05_parquet_staging_export.py`):
+  Parquet no Volume para staging a partir da Bronze, Delta opcional de staging e export
+  das tabelas Gold, fora do DAG oficial.
 
 **Fora do escopo**
 

@@ -15,7 +15,8 @@ Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 **Status:** ✅ pipeline oficial executado com sucesso no Databricks
 (run inicial `654808806491368`; atualizações `864764909286386` e `567045615662366`,
 4 tarefas cada) · ✅ atualização diária agendada via GitHub Actions validada · 🧪 CI e
-**18 testes** passando · ✅ extra opcional: Genie **Marketing Performance** configurado
+**20 testes** passando · ✅ extra opcional: Parquet staging/exportação validado no
+Databricks · ✅ extra opcional: Genie **Marketing Performance** configurado
 e **5/5 perguntas** do benchmark validadas com dataset sintético de demonstração (não é
 requisito oficial do FT03) · ✅ extras opcionais com dados da API: **Climate Genie 5/5**
 e **dashboard AI/BI criado/ativo**.
@@ -91,7 +92,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
   constraints Delta, retenção configurada e `VACUUM` opt-in.
 - **Parametrização:** widgets `catalogo`, `schema`, `volume`, `run_id`, `modo_carga`,
   `executar_manutencao`, `executar_vacuum` e `executar_ingestao` (no notebook de Landing).
-- **Qualidade:** `pytest` (18 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
+- **Qualidade:** `pytest` (20 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
   Actions a cada push/PR.
 
 ---
@@ -127,6 +128,8 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │   │   ├── 01_bronze_layer.py
 │   │   ├── 02_silver_layer.py
 │   │   └── 03_gold_layer.py
+│   ├── extras/
+│   │   └── 05_parquet_staging_export.py # Opcional: Parquet staging/exportação
 │   └── app/
 │       └── 04_marketing_agent_trusted_assets.sql
 ├── tests/
@@ -232,6 +235,34 @@ credenciais no repositório); as variables opcionais `DATABRICKS_CATALOG`,
 
 > O passo a passo completo (SQL de validação, Time Travel, troubleshooting, criação do
 > Job, Genie e operação) está em [`docs/runbook.md`](docs/runbook.md).
+
+---
+
+## Extra opcional • Parquet staging/exportação
+
+O notebook [`src/extras/05_parquet_staging_export.py`](src/extras/05_parquet_staging_export.py)
+fica **fora do DAG oficial de 4 tarefas** e demonstra o uso de Parquet no Lakehouse sem
+substituir Delta — o Delta já armazena os dados em Parquet internamente.
+
+- **`operacao=staging_clima`:** lê `bronze_clima_diario`, explode as séries diárias,
+  deduplica por `id_localidade` + `data` e grava Parquet particionado por `ano`/`mes`
+  em `/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_staging/clima_diario/`.
+  Com `criar_tabela_delta=true` (default), cria a tabela Delta
+  `workspace.pipeline_medallion.extra_parquet_staging_clima_diario` a partir do Parquet.
+- **`operacao=export_gold`:** exporta as quatro tabelas Gold para Parquet em
+  `/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_export/<tabela>/`
+  para consumo por ferramentas externas.
+- **Widgets:** `catalogo`, `schema`, `volume`, `operacao`, `run_id` (opcional no staging)
+  e `criar_tabela_delta` (default `true`).
+- **Validação real (30/12/2026):** runs `134678561362069` (`staging_clima`) e
+  `1071669251988702` (`export_gold`) `SUCCESS`; Parquet de staging com **126 linhas**,
+  tabela Delta de staging com **126 linhas** e export Gold **18/7/126/12**, idêntico às
+  origens. Evidência:
+  [`parquet_optional_validation.json`](docs/evidence/parquet_optional_validation.json).
+
+O Job oficial permanece com 4 tarefas e nenhuma tabela oficial foi alterada. Para usar
+como rotina, crie um Job separado e opcional; não acrescente este notebook ao DAG de
+entrega sem necessidade.
 
 ---
 
@@ -370,6 +401,7 @@ e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json)
 - GitHub Actions — modo `trigger`: [`docs/evidence/github_actions_trigger_run.json`](docs/evidence/github_actions_trigger_run.json)
 - GitHub Actions — fallback `external`: [`docs/evidence/github_actions_external_run.json`](docs/evidence/github_actions_external_run.json)
 - Contagens após atualizações agendadas: [`docs/evidence/scheduled_update_counts.json`](docs/evidence/scheduled_update_counts.json)
+- Parquet opcional — validação de staging/exportação: [`docs/evidence/parquet_optional_validation.json`](docs/evidence/parquet_optional_validation.json)
 - Saídas das tarefas: [`docs/evidence/task_outputs.json`](docs/evidence/task_outputs.json)
 
 ---

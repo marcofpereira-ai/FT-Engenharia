@@ -60,6 +60,21 @@ def test_internal_documents_are_ignored_and_example_is_versioned():
     assert (ROOT / ".document.exemplo" / "README.md").is_file()
 
 
+def test_parquet_optional_notebook_is_documented_and_serverless_friendly():
+    notebook = ROOT / "src/extras/05_parquet_staging_export.py"
+    text = notebook.read_text(encoding="utf-8")
+    assert "# Databricks notebook source" in text
+    assert "staging_clima" in text
+    assert "export_gold" in text
+    assert "parquet_staging" in text
+    assert "parquet_export" in text
+    assert "extra_parquet_staging_clima_diario" in text
+    assert "spark._jvm" not in text
+    assert "input_file_name" not in text
+    runbook = (ROOT / "docs/runbook.md").read_text(encoding="utf-8")
+    assert "05_parquet_staging_export.py" in runbook
+
+
 def test_python_sources_compile():
     import py_compile
 

@@ -136,6 +136,32 @@ As quatro perguntas de negócio do `README`/`spec.md` são respondidas pelas col
   (extrações: `entrega-20261230-01`, `gh-52838322853-1`, `gh-52839153524-1` e
   `gh-52839978481-1`).
 
+## Extra opcional — Parquet staging/exportação (30/12/2026)
+
+O notebook [`src/extras/05_parquet_staging_export.py`](../../src/extras/05_parquet_staging_export.py)
+foi executado em um Job temporário (removido depois), fora do DAG oficial:
+
+- **`staging_clima`:** run `134678561362069` — `SUCCESS`.
+  - Parquet gravado em
+    `/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_staging/clima_diario/`
+    com **126 linhas**, particionado por `ano`/`mes`.
+  - Tabela Delta opcional
+    `workspace.pipeline_medallion.extra_parquet_staging_clima_diario`, criada a partir
+    do Parquet via `CREATE OR REPLACE TABLE ... USING DELTA AS SELECT ... FROM parquet`,
+    com **126 linhas** e comentário no Unity Catalog.
+- **`export_gold`:** run `1071669251988702` — `SUCCESS`. Export Parquet para
+  `/Volumes/workspace/pipeline_medallion/landing_raw_volume/parquet_export/<tabela>/`:
+
+| Tabela Gold | Linhas na origem | Linhas no Parquet |
+|---|---:|---:|
+| `gold_dim_localidade` | 18 | 18 |
+| `gold_dim_tempo` | 7 | 7 |
+| `gold_fato_clima_diario` | 126 | 126 |
+| `gold_resumo_meteorologico` | 12 | 12 |
+
+As tabelas oficiais do pipeline não foram alteradas. Evidência:
+[`parquet_optional_validation.json`](parquet_optional_validation.json).
+
 ## Arquivos de evidência
 
 - [`job_config.json`](job_config.json) — configuração do Job, tarefas, dependências,
@@ -151,6 +177,8 @@ As quatro perguntas de negócio do `README`/`spec.md` são respondidas pelas col
   `52839978481` + Databricks run `567045615662366`.
 - [`scheduled_update_counts.json`](scheduled_update_counts.json) — contagens e
   extrações após as atualizações agendadas.
+- [`parquet_optional_validation.json`](parquet_optional_validation.json) — validação do
+  notebook opcional de Parquet (staging, tabela Delta opcional e export Gold).
 
 ## Extra opcional — Genie Marketing Performance (dataset sintético; não exigido pelo FT03)
 

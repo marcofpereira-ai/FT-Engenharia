@@ -452,3 +452,9 @@ Colunas: `id_localidade` (FK `gold_dim_localidade`), `data` (FK `gold_dim_tempo`
 - Ambos foram sugeridos na conversa de referência com o agente de IA (arquivo local em
   `.document/`, ignorado pelo Git) e são extras sobre os dados da API; não substituem
   os entregáveis oficiais do FT03.
+- **Parquet staging/exportação** (`src/extras/05_parquet_staging_export.py`): notebook
+  opcional fora do DAG oficial. `staging_clima` grava Parquet tabular da Bronze em
+  `/Volumes/.../parquet_staging/clima_diario/` e pode registrar a Delta opcional
+  `extra_parquet_staging_clima_diario`; `export_gold` exporta as quatro tabelas Gold
+  para `/Volumes/.../parquet_export/<tabela>/`. Validado em 30/12/2026 nos runs
+  `134678561362069` e `1071669251988702` (126 linhas no staging e export Gold 18/7/126/12).
