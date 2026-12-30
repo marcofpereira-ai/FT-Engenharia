@@ -21,7 +21,7 @@ no Databricks**. O repositório contempla duas frentes independentes:
 > tabelas de marketing em `workspace.subscription_demo` já existem no ambiente do
 > curso. O pipeline não as popula; ele constrói o case de engenharia de dados
 > (FT03). A consulta de referência do Genie está em
-> [`src/app/04_marketing_agent_trusted_assets.sql`](src/app/04_marketing_agent_trusted_assets.sql).
+> [`src/app/04_marketing_agent_trusted_assets.sql`](../src/app/04_marketing_agent_trusted_assets.sql).
 
 ---
 
@@ -44,7 +44,8 @@ flowchart LR
 computação serverless deste workspace. A ingestão é um notebook Python parametrizado e
 é a primeira tarefa do **Databricks Workflow** (`00_Landing_Ingestion`), gravando o JSON
 bruto diretamente no Volume UC. O **GitHub Actions** (ou execução local) permanece como
-fallback externo opcional: envia os arquivos pela **Files API** e dispara o Job via
+agendador diário do Job oficial (`mode=trigger`) e mantém o fallback externo
+(`mode=external`): envia os arquivos pela **Files API** e dispara o Job via
 `POST /api/2.1/jobs/run-now`.
 
 ### Fluxo resumido
@@ -175,7 +176,7 @@ também há `atualizado_em`.
 Além das métricas no mart, o fato + dimensões (`gold_fato_clima_diario`,
 `gold_dim_localidade`, `gold_dim_tempo`) permitem análises por cidade, data e fuso.
 
-O dicionário completo de colunas está em [`spec.md`](spec.md).
+O dicionário completo de colunas está em [`spec.md`](../spec.md).
 
 ---
 
@@ -247,16 +248,17 @@ No PowerShell use `$env:DATABRICKS_HOST = "..."` etc. O script:
   `/Volumes/<catalogo>/<schema>/<volume>/landing/entidade=.../ano=.../mes=.../dia=.../extracao=<run_id>/`;
 - grava `entidade=_controle/.../manifesto.json` com inventário/hashes;
 - se `DATABRICKS_JOB_ID` estiver definido (e `--no-trigger` não for usado), dispara o
-  Job via `POST /api/2.1/jobs/run-now` com o parâmetro `run_id`.
+  Job via `POST /api/2.1/jobs/run-now` com o parâmetro `run_id` e
+  `executar_ingestao=false`; nesse caso a tarefa 00 do Job apenas valida e retorna.
 
 Flags úteis: `--cities`, `--start-date`, `--end-date`, `--run-id`, `--no-trigger`,
 `--local-dir`, `--request-pause`, `--max-retries`, `--timeout`.
 
-### 4.5 Automação no GitHub Actions
+### 4.5 Atualização agendada via GitHub Actions
 
-O workflow [`.github/workflows/ingestao_api.yml`](.github/workflows/ingestao_api.yml)
-roda diariamente às **09:00 UTC** (06:00 de Brasília) e também por
-`workflow_dispatch` com `start_date`, `end_date` e `trigger_job`.
+O workflow [`.github/workflows/ingestao_api.yml`](../.github/workflows/ingestao_api.yml)
+roda **diariamente às 09:00 UTC** (06:00 de Brasília) e também por
+`workflow_dispatch` com `mode`, `start_date`, `end_date` e `trigger_job`.
 
 Configure em **Settings → Secrets and variables → Actions**:
 
@@ -264,32 +266,66 @@ Configure em **Settings → Secrets and variables → Actions**:
 |---|---|---|
 | Secret | `DATABRICKS_HOST` | URL do workspace, sem barra final. |
 | Secret | `DATABRICKS_TOKEN` | PAT do Databricks. |
-| Secret (opcional) | `DATABRICKS_JOB_ID` | ID do Job Bronze → Silver → Gold; sem ele o upload ocorre mas o Job não é disparado. |
+| Secret | `DATABRICKS_JOB_ID` | ID do Job oficial de 4 tarefas (`1071736327139564` neste workspace). |
 | Variable (opcional) | `DATABRICKS_CATALOG` | Default `workspace`. |
 | Variable (opcional) | `DATABRICKS_SCHEMA` | Default `pipeline_medallion`. |
 | Variable (opcional) | `DATABRICKS_VOLUME` | Default `landing_raw_volume`. |
 
-O run envia os arquivos com `run_id = <GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>`, dispara o
-Job com esse mesmo `run_id` e grava um resumo no `GITHUB_STEP_SUMMARY`. Nenhum token é
-escrito no repositório.
+Neste repositório os três secrets já estão cadastrados; os valores ficam apenas no
+GitHub e não são versionados. Modos de execução:
+
+- **`mode=trigger` (padrão e agendado):** o workflow chama
+[`scripts/trigger_databricks_job.py`](../scripts/trigger_databricks_job.py), que faz
+  `POST /api/2.1/jobs/run-now` no Job oficial com
+  `run_id = gh-<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>` e **aguarda o run terminar**.
+  A ingestão acontece na tarefa `00_Landing_Ingestion`, dentro do Databricks.
+- **`mode=external` (fallback manual):** o runner do GitHub executa a ingestão
+  Open-Meteo, envia os arquivos brutos e o manifesto pela Files API (`--no-trigger`) e
+  depois chama o acionador com `--executar-ingestao false --wait`, disparando o mesmo
+  Job com a tarefa 00 em modo apenas de validação. Use se a saída de rede do workspace
+  bloquear a API. `trigger_job=false` faz só o upload.
+
+**Validação realizada em 30/12/2026:**
+
+- `mode=trigger`: GitHub Actions run
+  [`52838322853`](https://github.com/marcofpereira-ai/FT-Engenharia/actions/runs/52838322853)
+  → Databricks Job run
+  [`864764909286386`](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/864764909286386)
+  `SUCCESS` nas 4 tarefas, com `run_id=gh-52838322853-1`.
+- `mode=external`: GitHub Actions run
+  [`52839978481`](https://github.com/marcofpereira-ai/FT-Engenharia/actions/runs/52839978481)
+  → Databricks Job run
+  [`567045615662366`](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/567045615662366)
+  `SUCCESS` nas 4 tarefas, com `run_id=gh-52839978481-1` e
+  `executar_ingestao=false`; a ingestão externa enviou 18 arquivos de localidades,
+  18 de clima e o manifesto, sem falhas.
+
+Cada execução cria uma nova extração em Landing/Bronze (o Bronze atual tem 72/72
+linhas, 4 extrações); a Silver mantém 18/126 pelo `MERGE` por chave natural e a Gold
+recalcula 18/7/126/12. Agendamentos do GitHub podem atrasar e são desativados após
+60 dias sem atividade no repositório. Evidências em
+[`docs/evidence/README.md`](evidence/README.md).
 
 ### 4.6 Importar os notebooks e criar o Databricks Job
 
 1. No Databricks, importe o repositório como **Git folder** (Workspace → Create → Git
    folder / Repos) ou importe os notebooks de `src/ingestao/` e `src/transformacao/`.
 2. Crie um Job (Workflows) com o nome `FT03_Pipeline_Medallion_OpenMeteo`.
-3. Em **Job parameters**, declare `run_id` com default vazio.
+3. Em **Job parameters**, declare `run_id` com default vazio e `executar_ingestao` com
+   default `true`.
 4. Crie as tarefas **na ordem**, usando computação serverless:
 
    | Tarefa | Notebook | Depende de | Parâmetros da tarefa (`Base parameters`) |
    |---|---|---|---|
-   | `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `run_id` = `{{job.parameters.run_id}}`, `catalogo`/`schema`/`volume` |
+   | `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `run_id` = `{{job.parameters.run_id}}`, `executar_ingestao` = `{{job.parameters.executar_ingestao}}`, `catalogo`/`schema`/`volume` |
    | `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | `00_Landing_Ingestion` | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
    | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | `01_Bronze_Layer` | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
    | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | `02_Silver_Layer` | `executar_manutencao` = `true`, `executar_vacuum` = `false` |
 
    Se usar catálogo/schema/volume diferentes dos defaults, adicione os parâmetros
    `catalogo`, `schema`, `volume` nas tarefas (os notebooks leem widgets).
+   Com `executar_ingestao=false`, a tarefa 00 apenas valida os parâmetros e retorna;
+   é o modo usado pelo fallback externo após o upload pela Files API.
 5. **Validação:** `run_id` vazio no Job faz a Bronze processar todos os arquivos ainda
    não carregados do Volume e a Silver processar toda a Bronze (idempotente). Quando
    o Job é disparado pelo GitHub Actions, `run_id` restringe Bronze/Silver à extração
@@ -356,12 +392,12 @@ Para as **evidências do desafio**, capture: (a) o DAG do Job com as quatro tare
 verde; (b) execuções concluídas com sucesso; (c) as tabelas das camadas Bronze,
 Silver e Gold visíveis no Unity Catalog; (d) o resultado das consultas acima e (e) `COMMENT`/colunas
 documentadas. A execução real desta entrega está exportada em
-[`docs/evidence/README.md`](docs/evidence/README.md) (configuração do Job, run de
+[`docs/evidence/README.md`](evidence/README.md) (configuração do Job, run de
 sucesso, saídas das tarefas e comentários do Unity Catalog).
 
 ### 4.8 Validação local e no Databricks
 
-- **Testes rápidos:** 9 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
+- **Testes rápidos:** 18 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
   (slug, `.env`, URL da Files API, payload do `run-now`), layout, SQL do Trusted Asset
   (`sqlglot`), YAML dos workflows e compilação dos fontes.
 - **Ingestão real Open-Meteo:** duas extrações locais com 4 cidades
@@ -380,15 +416,20 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
   `gold_fato_clima_diario=126`, `gold_resumo_meteorologico=12`.
   Constraints, unicidade de chaves, 21 colunas comentadas na Gold, retenção Delta e
   Time Travel (`VERSION AS OF 22` → 126 registros) validados via SQL.
-- **Evidências:** [`docs/evidence/README.md`](docs/evidence/README.md) e arquivos JSON
+- **Atualizações via GitHub Actions (30/12/2026):** `mode=trigger` executou o Job
+  `864764909286386` (`SUCCESS`, 4 tarefas, `run_id=gh-52838322853-1`) e o fallback
+  `mode=external` executou o Job `567045615662366` (`SUCCESS`, 4 tarefas,
+  `executar_ingestao=false`). Após 4 extrações, Bronze 72/72, Silver 18/126 e Gold
+  18/7/126/12; evidências em [`docs/evidence/README.md`](evidence/README.md).
+- **Evidências:** [`docs/evidence/README.md`](evidence/README.md) e arquivos JSON
   de configuração do Job/run/saídas das tarefas/comentários.
 
 ---
 
 ## 5. Extra opcional — Agente Genie "Marketing Performance"
 
-As regras completas estão em [`agents.md`](agents.md) e
-[`prompts/marketing_genie_prompts.md`](prompts/marketing_genie_prompts.md).
+As regras completas estão em [`agents.md`](../agents.md) e
+[`prompts/marketing_genie_prompts.md`](../prompts/marketing_genie_prompts.md).
 
 ### 5.1 Tabelas e joins
 
@@ -414,7 +455,7 @@ Nunca fazer JOIN direto entre `campaign_spend` e `customers_clean`: agregar `spe
    "Totalling Before Joining") de `prompts/marketing_genie_prompts.md`.
 4. Cadastrar as medidas SQL (Total Spend, CPL, CTR, Churn Rate) do mesmo arquivo.
 5. Salvar como exemplo/Trusted Asset a consulta
-   [`src/app/04_marketing_agent_trusted_assets.sql`](src/app/04_marketing_agent_trusted_assets.sql),
+[`src/app/04_marketing_agent_trusted_assets.sql`](../src/app/04_marketing_agent_trusted_assets.sql),
    com a pergunta *"How is each campaign performing?"* e a *usage guidance* do arquivo.
 6. Opcional: adicionar descrições/sinônimos das tabelas e colunas e ativar entity
    matching em `campaign_name` e `channel`.
@@ -547,6 +588,7 @@ o Job no seu workspace Databricks.
 | Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado e validado no Databricks (run `654808806491368`) |
 | Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` executado via SQL Warehouse em 30/12/2026 |
 | Workflow multi-tarefa e notebooks parametrizados | Job Ingestão → Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
+| Atualização periódica dos dados da API | GitHub Actions (cron 09:00 UTC) + Jobs API (`mode=trigger`); fallback Files API (`mode=external`) | Validado em 30/12/2026: runs `864764909286386` e `567045615662366` `SUCCESS` |
 | README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
 | **[Extra opcional] Agente Genie Marketing Performance** | Prompts + Trusted Asset SQL + Space configurado | Configurado e benchmark 5/5 validado com dataset sintético calibrado; não exigido pelo FT03 oficial |
 | **[Extra opcional] Genie climático (dados da API)** | Space `Clima Brasil — Open-Meteo` sobre as tabelas Gold | Configurado; benchmark 5/5 em conversas novas, valores conferidos por SQL |

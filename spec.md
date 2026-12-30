@@ -233,42 +233,53 @@ O mart `gold_resumo_meteorologico` agrega a Silver por fuso/ano/mês e adiciona:
 
 `src/ingestao/00_landing_api_ingestion.py` é um notebook Python parametrizado por
 widgets (`catalogo`, `schema`, `volume`, `landing_prefix`, `cities`, `start_date`,
-`end_date`, `run_id`). No Job `FT03_Pipeline_Medallion_OpenMeteo`, a tarefa
+`end_date`, `run_id`, `executar_ingestao`). No Job `FT03_Pipeline_Medallion_OpenMeteo`, a tarefa
 `00_Landing_Ingestion` consulta a Open-Meteo via HTTPS, grava o JSON bruto e o
 manifesto diretamente no Volume UC (`dbutils.fs.put`, com fallback de escrita Python)
 e retorna sucesso antes de `01_Bronze_Layer`. DAG validado em 30/12/2026:
 `00_Landing_Ingestion → 01_Bronze_Layer → 02_Silver_Layer → 03_Gold_Layer`
-(run `654808806491368`, `SUCCESS`).
+(run `654808806491368`, `SUCCESS`; também acionado pelo GitHub Actions no run
+`864764909286386`, `SUCCESS`).
 
-### 6.2 Fallback externo: GitHub Actions + Files API
+Com `executar_ingestao=false`, o notebook valida os parâmetros e retorna sem gravar
+dados; esse modo é usado quando a Landing já foi enviada pelo fallback externo.
 
-O mesmo arquivo pode ser executado como script (`.github/workflows/ingestao_api.yml`):
+### 6.2 Agendamento no GitHub Actions e fallback Files API
+
+O workflow `.github/workflows/ingestao_api.yml` é o agendador externo do pipeline:
 
 1. **Gatilhos:** `schedule` diário (`0 9 * * *`, 09:00 UTC) e `workflow_dispatch`
-   com `start_date`, `end_date`, `trigger_job`.
-2. **Runner:** Ubuntu, Python 3.11; instala apenas `requests`/`urllib3`.
-3. **Execução:** `python src/ingestao/00_landing_api_ingestion.py --run-id
-   "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"` + argumentos opcionais.
-4. **Upload:** arquivos e manifesto vão para o Volume via Files API.
-5. **Disparo:** se `DATABRICKS_JOB_ID` estiver configurado, o script chama
-   `POST /api/2.1/jobs/run-now` com o parâmetro `run_id`.
-6. **Segredos:** `DATABRICKS_HOST`, `DATABRICKS_TOKEN` e `DATABRICKS_JOB_ID` em
+   com `mode`, `start_date`, `end_date` e `trigger_job`.
+2. **`mode=trigger` (padrão e agendado):** executa
+   `scripts/trigger_databricks_job.py`, que chama `POST /api/2.1/jobs/run-now` no Job
+   oficial com `run_id = gh-<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>` e aguarda o run
+   terminar. Nenhuma ingestão ocorre no runner; a tarefa 00 executa a ingestão no
+   Databricks.
+3. **`mode=external` (fallback manual):** o runner executa o script de ingestão com
+   `--no-trigger`, envia arquivos e manifesto ao Volume via Files API, depois dispara
+   o Job com `--executar-ingestao false --wait`; a tarefa 00 valida e retorna.
+4. **Segredos:** `DATABRICKS_HOST`, `DATABRICKS_TOKEN` e `DATABRICKS_JOB_ID` em
    GitHub Secrets; catálogo/schema/volume podem ser definidos em GitHub Variables.
    Nenhum segredo é escrito em log ou no repositório.
 
-Use o fallback somente se o workspace bloquear a saída HTTPS para a API.
+Validado em 30/12/2026: `mode=trigger` (GitHub run `52838322853` → Databricks
+`864764909286386`) e `mode=external` (GitHub run `52839978481` → Databricks
+`567045615662366`, com `executar_ingestao=false`), ambos `SUCCESS` nas 4 tarefas.
+Cada execução adiciona uma extração na Landing/Bronze; Silver faz `MERGE` por chave
+natural (18/126) e Gold recalcula (18/7/126/12). Use o fallback somente se o workspace
+bloquear a saída HTTPS para a API.
 
 ---
 
 ## 7. Orquestração e parametrização (Databricks Workflows)
 
 - **Job sugerido:** `FT03_Pipeline_Medallion_OpenMeteo`.
-- **Parâmetro de Job:** `run_id` (default vazio).
+- **Parâmetros de Job:** `run_id` (default vazio) e `executar_ingestao` (default `true`).
 - **Tarefas (serverless):**
 
 | Tarefa | Notebook | Depende de | Base parameters |
 |---|---|---|---|
-| `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `run_id={{job.parameters.run_id}}`, `catalogo/schema/volume` |
+| `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `run_id={{job.parameters.run_id}}`, `executar_ingestao={{job.parameters.executar_ingestao}}`, `catalogo/schema/volume` |
 | `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | `00_Landing_Ingestion` | `run_id={{job.parameters.run_id}}` |
 | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | `01_Bronze_Layer` | `run_id={{job.parameters.run_id}}` |
 | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | `02_Silver_Layer` | — |
@@ -278,7 +289,8 @@ Use o fallback somente se o workspace bloquear a saída HTTPS para a API.
   `run_id` (default vazio), `landing_base_path` (default
   `/Volumes/<catalogo>/<schema>/<volume>/landing`), `modo_carga`
   (`incremental`/`completo`), `executar_manutencao` (`true`/`false`) e
-  `executar_vacuum` (`true`/`false`).
+  `executar_vacuum` (`true`/`false`), além de `executar_ingestao` (`true`/`false`) no
+  notebook de Landing.
 - **Reprocessamento:** rode o Job com `run_id` específico para reprocessar apenas uma
   extração, ou vazio para considerar todos os arquivos novos/toda a Bronze. Como
   Silver e Bronze usam `MERGE` por chave/arquivo, reexecuções são seguras.

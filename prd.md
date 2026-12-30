@@ -45,7 +45,8 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
 - Bronze fiel com metadados; Silver tratada com `MERGE` incremental; Gold analítica
   documentada e otimizada.
 - Job Databricks com a ingestão como primeira tarefa (Ingestão → Bronze → Silver → Gold) e
-  GitHub Actions como fallback externo opcional de carga agendada/manual.
+  GitHub Actions para agendamento diário do Job oficial e fallback externo manual de
+  carga pela Files API.
 
 **Extras opcionais (não exigidos pelo FT03 oficial)**
 
@@ -70,8 +71,8 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
 | **RF03** | Bronze fiel em Delta com metadados | Criar `bronze_localidades` e `bronze_clima_diario` em Delta com schema fiel da API, adicionando `nome_arquivo_origem`, `id_execucao`, `data_extracao` e `data_carga_bronze`; carga idempotente por arquivo de origem. |
 | **RF04** | Silver tratada com upsert incremental | Gerar `silver_localidades` (grão `id_localidade`) e `silver_clima_diario` (grão `id_localidade`,`data`) explodindo arrays, tipando, limpando nulos nas chaves, deduplicando e aplicando `MERGE INTO`. |
 | **RF05** | Gold dimensional, analítica e documentada | Gerar `gold_dim_localidade`, `gold_dim_tempo`, `gold_fato_clima_diario` e `gold_resumo_meteorologico` (grão `fuso_horario`,`ano`,`mes`) com métricas derivadas, acumulados, rankings e pelo menos quatro perguntas de negócio atendidas; comentar tabelas/colunas no Unity Catalog, executar `OPTIMIZE` e demonstrar Time Travel/retenção. |
-| **RF06** | Orquestração automática | Job Databricks com tarefas `00_Landing_Ingestion` → `01_Bronze_Layer` → `02_Silver_Layer` → `03_Gold_Layer`, parametrizadas por widgets (`run_id`, `modo_carga`, `catalogo`, `schema`, `volume`, `executar_manutencao`, `executar_vacuum`). |
-| **RF07** | Fallback externo opcional | Workflow `.github/workflows/ingestao_api.yml` agendado e manual: executa a ingestão, envia ao Volume via Files API e dispara o Job via Jobs API quando `DATABRICKS_JOB_ID` estiver configurado. |
+| **RF06** | Orquestração automática | Job Databricks com tarefas `00_Landing_Ingestion` → `01_Bronze_Layer` → `02_Silver_Layer` → `03_Gold_Layer`, parametrizadas por widgets (`run_id`, `modo_carga`, `catalogo`, `schema`, `volume`, `executar_manutencao`, `executar_vacuum`, `executar_ingestao`). |
+| **RF07** | Agendamento e fallback via GitHub Actions | Workflow `.github/workflows/ingestao_api.yml` com cron diário (`0 9 * * *`) e `workflow_dispatch` com `mode`: `trigger` (padrão) chama o Job oficial via Jobs API e aguarda; `external` (fallback manual) ingere no runner, envia ao Volume via Files API e dispara o Job com `executar_ingestao=false` para não duplicar ingestão. |
 | **RF08** | **[Extra opcional]** Agente Genie Marketing Performance | Criar o agente em `workspace.subscription_demo` com as 5 tabelas, joins definidos, instruções gerais (data limite `DATE'2025-12-31'`, clientes orgânicos, definições de CAC/RoS/Churn/CPL, agregação prévia antes do JOIN), medidas SQL e o Trusted Asset `04_marketing_agent_trusted_assets.sql`. |
 | **RF09** | Qualidade e testes | Aplicar constraints `CHECK` nas tabelas Silver, validar unicidade das chaves após MERGE e manter suíte de testes rápidos/CI (ingestão, SQL, YAML, compilação e layout). |
 
@@ -82,7 +83,7 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
 | **RNF01** | Idempotência | Reprocessar a mesma janela/`run_id` não pode duplicar Bronze, Silver ou Gold. Bronze deduplica por arquivo; Silver faz `MERGE` por chave; Gold é recalculada por `CREATE OR REPLACE`. |
 | **RNF02** | Governança nativa | Todos os artefatos respeitam a hierarquia de três níveis do Unity Catalog; tabelas e colunas principais comentadas. |
 | **RNF03** | Segurança de segredos | Tokens somente em Secrets do GitHub ou variáveis de ambiente locais; `.env` fora do versionamento; nenhum token em logs/código. |
-| **RNF04** | Conectividade e fallback | A ingestão é um notebook parametrizado e primeira tarefa do Workflow no Databricks (Open-Meteo validada com HTTP 200 no Free Edition). Se a saída de rede for restrita, o mesmo script roda externamente via GitHub Actions/execução local e envia ao Volume pela Files API. |
+| **RNF04** | Conectividade, agendamento e fallback | A ingestão é um notebook parametrizado e primeira tarefa do Workflow no Databricks (Open-Meteo validada com HTTP 200 no Free Edition). O GitHub Actions agenda o Job oficial diariamente e, se a saída de rede for restrita, o mesmo script roda externamente via `mode=external` e envia ao Volume pela Files API. |
 | **RNF05** | Resiliência e observabilidade | Retry/backoff, timeout, manifesto com SHA-256 e status, logs claros; falha em cidade impede o disparo do Job e retorna exit code 1. |
 | **RNF06** | Performance e custo | Compute serverless; filtro opcional por `run_id`; `OPTIMIZE` na Gold para compactar arquivos Delta. |
 | **RNF07** | Qualidade de dados | Tipagem explícita; nulos de medição preservados; deduplicação determinística pela carga mais recente. |
@@ -103,6 +104,9 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
    tabelas das camadas Bronze/Silver/Gold visíveis no Unity Catalog, resultado de
    consultas de validação, constraints e Delta History/Time Travel. Devem ser coletadas
    no workspace após a execução (o repositório não contém credenciais nem screenshots).
+   A atualização agendada também foi validada: GitHub Actions `52838322853` → Job
+   `864764909286386` (`mode=trigger`) e GitHub Actions `52839978481` → Job
+   `567045615662366` (`mode=external`, `executar_ingestao=false`), ambos `SUCCESS`.
 5. **[Extra opcional — não exigido pelo FT03] Agente Genie calibrado:** respostas corretas às 5 perguntas de benchmark, em chats
    novos:
 

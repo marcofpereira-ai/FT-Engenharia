@@ -13,10 +13,12 @@ Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 (prompts, medidas SQL, joins e Trusted Asset).
 
 **Status:** ✅ pipeline oficial executado com sucesso no Databricks
-(`run 654808806491368`, 4 tarefas) · 🧪 CI e testes passando · ✅ extra opcional:
-Genie **Marketing Performance** configurado e **5/5 perguntas** do benchmark validadas
-com dataset sintético de demonstração (não é requisito oficial do FT03) · ✅ extras
-opcionais com dados da API: **Climate Genie 5/5** e **dashboard AI/BI criado/ativo**.
+(run inicial `654808806491368`; atualizações `864764909286386` e `567045615662366`,
+4 tarefas cada) · ✅ atualização diária agendada via GitHub Actions validada · 🧪 CI e
+**18 testes** passando · ✅ extra opcional: Genie **Marketing Performance** configurado
+e **5/5 perguntas** do benchmark validadas com dataset sintético de demonstração (não é
+requisito oficial do FT03) · ✅ extras opcionais com dados da API: **Climate Genie 5/5**
+e **dashboard AI/BI criado/ativo**.
 
 > **Escopo e rastreabilidade:** as entregas obrigatórias do **FT03** são o pipeline
 > medalhão (Landing → Bronze → Silver → Gold), o Workflow encadeado, o repositório e as
@@ -30,13 +32,15 @@ opcionais com dados da API: **Climate Genie 5/5** e **dashboard AI/BI criado/ati
 
 | Camada | Tabelas | Registros |
 |---|---|---:|
-| Landing | Volume UC (`landing_raw_volume`) | 36 arquivos JSON + manifesto |
-| Bronze | `bronze_localidades`, `bronze_clima_diario` | 18 / 18 |
+| Landing | Volume UC (`landing_raw_volume`) | 4 extrações (36 JSON + manifesto cada) |
+| Bronze | `bronze_localidades`, `bronze_clima_diario` | 72 / 72 (4 × 18; uma linha por arquivo) |
 | Silver | `silver_localidades`, `silver_clima_diario` | 18 / 126 |
 | Gold | `gold_dim_localidade`, `gold_dim_tempo`, `gold_fato_clima_diario`, `gold_resumo_meteorologico` | 18 / 7 / 126 / 12 |
 
 - **Job:** `FT03_Pipeline_Medallion_OpenMeteo` — `00_Landing_Ingestion → 01_Bronze_Layer → 02_Silver_Layer → 03_Gold_Layer` **SUCCESS**.
 - **Run URL:** [job/1071736327139564/run/654808806491368](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/654808806491368)
+- **Atualização agendada (GitHub Actions):** [run 52838322853](https://github.com/marcofpereira-ai/FT-Engenharia/actions/runs/52838322853) (`mode=trigger`) acionou o [Job 864764909286386](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/864764909286386) **SUCCESS**; o fallback externo ([run 52839978481](https://github.com/marcofpereira-ai/FT-Engenharia/actions/runs/52839978481)) aguardou o [Job 567045615662366](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/567045615662366) **SUCCESS** com `executar_ingestao=false`.
+- **Contagens atuais (após 4 extrações):** Bronze 72/72, Silver 18/126, Gold 18/7/126/12 — ver [`scheduled_update_counts.json`](docs/evidence/scheduled_update_counts.json).
 - **Evidências exportadas:** [`docs/evidence/README.md`](docs/evidence/README.md) (config do Job, run, saídas e comentários UC).
 - **Qualidade:** constraints `CHECK` ativas, unicidade de chaves confirmada, `OPTIMIZE`
   e `VACUUM ... RETAIN 168 HOURS` executados, Time Travel validado (`VERSION AS OF 22`
@@ -86,8 +90,8 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 - **Governança:** Unity Catalog em três níveis, comentários de tabelas/colunas,
   constraints Delta, retenção configurada e `VACUUM` opt-in.
 - **Parametrização:** widgets `catalogo`, `schema`, `volume`, `run_id`, `modo_carga`,
-  `executar_manutencao`, `executar_vacuum`.
-- **Qualidade:** `pytest` (9 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
+  `executar_manutencao`, `executar_vacuum` e `executar_ingestao` (no notebook de Landing).
+- **Qualidade:** `pytest` (18 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
   Actions a cada push/PR.
 
 ---
@@ -113,7 +117,8 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │   ├── generate_synthetic_subscription_demo.py # Fallback sintético calibrado
 │   ├── replace_subscription_demo.py           # Troca para o dataset oficial + validação
 │   ├── run_genie_benchmark.py                 # Benchmark Genie em 5 conversas novas
-│   └── validate_genie_benchmark.py            # Valida as respostas contra os gabaritos
+│   ├── validate_genie_benchmark.py            # Valida as respostas contra os gabaritos
+│   └── trigger_databricks_job.py              # Dispara o Job oficial via Jobs API
 ├── src/
 │   ├── ingestao/
 │   │   └── 00_landing_api_ingestion.py
@@ -125,7 +130,9 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │       └── 04_marketing_agent_trusted_assets.sql
 ├── tests/
 │   ├── test_landing.py
-│   └── test_assets.py
+│   ├── test_assets.py
+│   ├── test_migration_scripts.py
+│   └── test_github_trigger.py
 ├── docs/
 │   ├── runbook.md                 # Guia detalhado de execução/operação
 │   ├── genie/official_dataset_migration.md # Playbook de troca para o dado oficial
@@ -133,7 +140,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │   └── assets/                    # Diagramas SVG (arquitetura, Gold, DAG)
 └── .github/
     ├── workflows/
-    │   ├── ingestao_api.yml       # Carga agendada/manual (Open-Meteo → UC → Job)
+    │   ├── ingestao_api.yml       # Atualização agendada/manual (Job oficial ou fallback externo)
     │   └── ci.yml                 # Lint + testes em push/PR
     ├── pull_request_template.md
     └── ISSUE_TEMPLATE/
@@ -176,14 +183,15 @@ python src/ingestao/00_landing_api_ingestion.py --run-id entrega-YYYYMMDD-01
 ```
 
 No fluxo externo (GitHub Actions/local), o script envia os arquivos brutos à Files API,
-grava o manifesto e dispara o Job com o mesmo `run_id`. No fluxo oficial do Workflow,
-o mesmo arquivo roda como notebook parametrizado por widgets e grava direto no Volume.
+grava o manifesto e dispara o Job com o mesmo `run_id` e `executar_ingestao=false` (a
+tarefa 00 valida e retorna sem repetir a ingestão). No fluxo oficial do Workflow, o
+mesmo arquivo roda como notebook parametrizado por widgets e grava direto no Volume.
 
 ### 4. Job no Databricks (serverless)
 
 | Tarefa | Notebook | Depende de | Parâmetros principais |
 |---|---|---|---|
-| `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `catalogo`, `schema`, `volume`, `cities`, `start_date`, `end_date`, `run_id` |
+| `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `catalogo`, `schema`, `volume`, `cities`, `start_date`, `end_date`, `run_id`, `executar_ingestao` (default `true`) |
 | `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | `00_Landing_Ingestion` | `run_id`, `modo_carga=incremental` |
 | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | Bronze | `run_id`, `modo_carga=incremental` |
 | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | Silver | `executar_manutencao=true`, `executar_vacuum=false` |
@@ -191,15 +199,35 @@ o mesmo arquivo roda como notebook parametrizado por widgets e grava direto no V
 > Em workspaces Free Edition, o Job serverless deve usar `environment spec.client = "2"`.
 > Os notebooks são compatíveis com serverless (sem `spark._jvm` e sem `input_file_name`).
 
-### 5. Automação via GitHub Actions (fallback externo opcional)
+### 5. Atualização agendada via GitHub Actions
 
-Configure em **Settings → Secrets and variables → Actions**:
-`DATABRICKS_HOST`, `DATABRICKS_TOKEN` e `DATABRICKS_JOB_ID` (e, se quiser, as variables
-`DATABRICKS_CATALOG`, `DATABRICKS_SCHEMA`, `DATABRICKS_VOLUME`). O workflow
-`ingestao_api.yml` roda diariamente às 09:00 UTC e também por `workflow_dispatch`. A
-execução oficial de evidência usa a tarefa de ingestão dentro do Databricks Workflow;
-o GitHub Actions permanece como alternativa externa caso a saída de rede do ambiente
-seja restrita.
+O workflow [`.github/workflows/ingestao_api.yml`](.github/workflows/ingestao_api.yml)
+roda **diariamente às 09:00 UTC (06:00 de Brasília)** e por `workflow_dispatch`.
+Os secrets `DATABRICKS_HOST`, `DATABRICKS_TOKEN` e `DATABRICKS_JOB_ID` estão cadastrados
+em **Settings → Secrets and variables → Actions** (valores apenas no GitHub; nada de
+credenciais no repositório); as variables opcionais `DATABRICKS_CATALOG`,
+`DATABRICKS_SCHEMA` e `DATABRICKS_VOLUME` usam os defaults do pipeline.
+
+- **`mode=trigger` (padrão e agendado):** o runner chama
+  [`scripts/trigger_databricks_job.py`](scripts/trigger_databricks_job.py), que faz
+  `POST /api/2.1/jobs/run-now` no Job oficial de 4 tarefas com
+  `run_id=gh-<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>` e aguarda a conclusão. A ingestão
+  acontece na tarefa `00_Landing_Ingestion`, dentro do Databricks.
+- **`mode=external` (fallback manual):** o runner executa a ingestão Open-Meteo, envia
+  os JSON brutos e o manifesto pela Files API e depois dispara o mesmo Job com
+  `executar_ingestao=false`; a tarefa 00 apenas valida e retorna, evitando ingestão
+  duplicada. Use quando a saída de rede do workspace estiver bloqueada.
+- **Validação real (30/12/2026):** [GitHub run 52838322853](https://github.com/marcofpereira-ai/FT-Engenharia/actions/runs/52838322853)
+  (`mode=trigger`) acionou o [Job 864764909286386](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/864764909286386)
+  `SUCCESS`; [GitHub run 52839978481](https://github.com/marcofpereira-ai/FT-Engenharia/actions/runs/52839978481)
+  (`mode=external`) aguardou o [Job 567045615662366](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/567045615662366)
+  `SUCCESS` com `executar_ingestao=false`.
+- **Efeito nas camadas:** cada execução diária cria uma nova extração na Landing/Bronze
+  (Bronze atual: 72/72 com 4 extrações); Silver faz `MERGE` por chave natural e
+  permanece 18/126; Gold recalcula 18/7/126/12. Evidências:
+  [`github_actions_trigger_run.json`](docs/evidence/github_actions_trigger_run.json),
+  [`github_actions_external_run.json`](docs/evidence/github_actions_external_run.json) e
+  [`scheduled_update_counts.json`](docs/evidence/scheduled_update_counts.json).
 
 > O passo a passo completo (SQL de validação, Time Travel, troubleshooting, criação do
 > Job, Genie e operação) está em [`docs/runbook.md`](docs/runbook.md).
@@ -336,6 +364,9 @@ e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json)
 - Dataset sintético (resumo): [`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json)
 - Configuração do Job: [`docs/evidence/job_config.json`](docs/evidence/job_config.json)
 - Run de sucesso: [`docs/evidence/job_run_success.json`](docs/evidence/job_run_success.json)
+- GitHub Actions — modo `trigger`: [`docs/evidence/github_actions_trigger_run.json`](docs/evidence/github_actions_trigger_run.json)
+- GitHub Actions — fallback `external`: [`docs/evidence/github_actions_external_run.json`](docs/evidence/github_actions_external_run.json)
+- Contagens após atualizações agendadas: [`docs/evidence/scheduled_update_counts.json`](docs/evidence/scheduled_update_counts.json)
 - Saídas das tarefas: [`docs/evidence/task_outputs.json`](docs/evidence/task_outputs.json)
 
 ---

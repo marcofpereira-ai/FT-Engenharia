@@ -19,7 +19,8 @@
             "catalogo": "workspace",
             "schema": "pipeline_medallion",
             "volume": "landing_raw_volume",
-            "run_id": "{{job.parameters.run_id}}"
+            "run_id": "{{job.parameters.run_id}}",
+            "executar_ingestao": "{{job.parameters.executar_ingestao}}"
           },
           "source": "WORKSPACE"
         },
@@ -108,6 +109,10 @@
       {
         "name": "run_id",
         "default": ""
+      },
+      {
+        "name": "executar_ingestao",
+        "default": "true"
       }
     ],
     "environments": [

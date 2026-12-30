@@ -1,0 +1,56 @@
+{
+  "captured_at_utc": "2026-12-30T21:11:34Z",
+  "tabelas": [
+    {
+      "tabela": "bronze_localidades",
+      "linhas": "72"
+    },
+    {
+      "tabela": "bronze_clima_diario",
+      "linhas": "72"
+    },
+    {
+      "tabela": "silver_localidades",
+      "linhas": "18"
+    },
+    {
+      "tabela": "silver_clima_diario",
+      "linhas": "126"
+    },
+    {
+      "tabela": "gold_dim_localidade",
+      "linhas": "18"
+    },
+    {
+      "tabela": "gold_dim_tempo",
+      "linhas": "7"
+    },
+    {
+      "tabela": "gold_fato_clima_diario",
+      "linhas": "126"
+    },
+    {
+      "tabela": "gold_resumo_meteorologico",
+      "linhas": "12"
+    }
+  ],
+  "extracoes_bronze_clima_diario": [
+    {
+      "id_execucao": "entrega-20261230-01",
+      "linhas": "18"
+    },
+    {
+      "id_execucao": "gh-52838322853-1",
+      "linhas": "18"
+    },
+    {
+      "id_execucao": "gh-52839153524-1",
+      "linhas": "18"
+    },
+    {
+      "id_execucao": "gh-52839978481-1",
+      "linhas": "18"
+    }
+  ],
+  "observacao": "Cada atualizacao diaria adiciona uma nova extracao na Bronze (chave nome_arquivo_origem); Silver faz MERGE por chave natural e Gold recalcula."
+}
