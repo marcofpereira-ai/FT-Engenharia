@@ -73,7 +73,12 @@ def test_upload_to_volume_builds_files_api_url():
     assert kwargs["headers"]["Authorization"] == "Bearer tok"
 
 
-def test_trigger_job_sends_only_run_id_parameter():
+def test_cli_accepts_executar_ingestao_false():
+    args = landing.parse_args(["--executar-ingestao", "false"])
+    assert args.executar_ingestao == "false"
+
+
+def test_trigger_job_sends_run_id_and_skips_internal_ingestion():
     response = MagicMock(status_code=200)
     response.json.return_value = {"run_id": 999}
     with patch.object(landing.requests, "post", return_value=response) as post:
@@ -88,6 +93,9 @@ def test_trigger_job_sends_only_run_id_parameter():
     args, kwargs = post.call_args
     assert args[0].endswith("/api/2.1/jobs/run-now")
     assert kwargs["json"]["job_id"] == 12345
-    assert kwargs["json"]["job_parameters"] == {"run_id": "run-1"}
+    assert kwargs["json"]["job_parameters"] == {
+        "run_id": "run-1",
+        "executar_ingestao": "false",
+    }
     assert kwargs["json"]["idempotency_token"] == "ingestao-run-1"
     assert kwargs["headers"]["Authorization"] == "Bearer tok"

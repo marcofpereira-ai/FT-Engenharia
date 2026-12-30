@@ -45,6 +45,10 @@ def test_workflow_yaml_has_schedule_and_manual_trigger():
     assert "schedule" in triggers
     assert "workflow_dispatch" in triggers
     steps = data["jobs"]["ingerir-e-disparar"]["steps"]
+    assert "mode" in triggers["workflow_dispatch"]["inputs"]
+    assert any(
+        "trigger_databricks_job.py" in str(step.get("run", "")) for step in steps
+    )
     assert any(
         "00_landing_api_ingestion.py" in str(step.get("run", "")) for step in steps
     )

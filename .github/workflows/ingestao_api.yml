@@ -1,4 +1,4 @@
-name: Ingestao API Open-Meteo para Databricks
+name: Atualizacao diaria Open-Meteo -> Databricks
 
 "on":
   schedule:
@@ -6,6 +6,14 @@ name: Ingestao API Open-Meteo para Databricks
     - cron: "0 9 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "trigger = disparar Job oficial (ingestao interna); external = ingerir no GitHub + Files API (fallback)"
+        required: true
+        default: trigger
+        type: choice
+        options:
+          - trigger
+          - external
       start_date:
         description: "Data inicial YYYY-MM-DD (vazio = ultimos 7 dias completos)"
         required: false
@@ -29,7 +37,7 @@ permissions:
 
 jobs:
   ingerir-e-disparar:
-    name: Ingerir Landing e disparar pipeline
+    name: Atualizar pipeline Open-Meteo
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -66,8 +74,22 @@ jobs:
             echo "::error::Secret DATABRICKS_TOKEN nao configurado."
             exit 1
           fi
+          if [ -z "${DATABRICKS_JOB_ID:-}" ]; then
+            echo "::error::Secret DATABRICKS_JOB_ID nao configurado."
+            exit 1
+          fi
 
-      - name: Ingerir Open-Meteo -> Volume do Unity Catalog
+      - name: Disparar Job oficial (ingestao dentro do Databricks)
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'trigger'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/trigger_databricks_job.py \
+            --run-id "gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --wait
+
+      - name: Ingerir Open-Meteo e enviar ao Volume (fallback externo)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'external'
         shell: bash
         env:
           IN_START_DATE: ${{ github.event.inputs.start_date }}
@@ -86,7 +108,7 @@ jobs:
             args+=(--no-trigger)
           fi
           python src/ingestao/00_landing_api_ingestion.py \
-            --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --run-id "gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             "${args[@]}"
 
       - name: Resumo do workflow
@@ -94,12 +116,18 @@ jobs:
         shell: bash
         env:
           JOB_STATUS: ${{ job.status }}
+          MODE: ${{ github.event.inputs.mode || 'trigger' }}
         run: |
           {
-            echo "## Ingestao Open-Meteo -> Databricks"
+            echo "## Atualizacao Open-Meteo -> Databricks"
             echo ""
-            echo "- Run ID: \`${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\`"
+            echo "- Run ID: \`gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\`"
             echo "- Workflow: \`${GITHUB_WORKFLOW}\`"
+            if [ "${MODE}" = "external" ]; then
+              echo "- Modo: \`external\` (ingestao no runner + Files API; tarefa 00 apenas valida)"
+            else
+              echo "- Modo: \`trigger\` (Job oficial de 4 tarefas; ingestao na tarefa 00)"
+            fi
             echo "- Resultado: \`${JOB_STATUS}\`"
             echo ""
             echo "Consulte o Databricks Job configurado em DATABRICKS_JOB_ID e as tabelas do schema."

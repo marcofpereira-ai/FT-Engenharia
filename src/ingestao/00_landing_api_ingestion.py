@@ -355,6 +355,9 @@ def trigger_databricks_job(
         "job_id": int(job_id),
         "job_parameters": {
             "run_id": run_id,
+            # A Landing ja foi enviada por este script; a tarefa 00 do Job
+            # apenas valida o parametro e retorna sem repetir a ingestao.
+            "executar_ingestao": "false",
         },
         "idempotency_token": f"ingestao-{run_id}"[:64],
     }
@@ -413,6 +416,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--run-id",
         default=os.getenv("RUN_ID") or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
         help="Identificador da extracao; vira a particao extracao=<run_id>.",
+    )
+    parser.add_argument(
+        "--executar-ingestao",
+        choices=("true", "false"),
+        default=os.getenv("EXECUTAR_INGESTAO", "true").lower(),
+        help="No notebook, false apenas valida e retorna (Landing enviada externamente).",
     )
     parser.add_argument(
         "--local-dir",
@@ -474,6 +483,7 @@ def parse_args_from_widgets() -> argparse.Namespace:
     args.start_date = widget("start_date", args.start_date)
     args.end_date = widget("end_date", args.end_date)
     args.run_id = widget("run_id", args.run_id)
+    args.executar_ingestao = widget("executar_ingestao", args.executar_ingestao)
     args.local_dir = None
     args.databricks_job_id = ""
     args.no_trigger = True
@@ -502,6 +512,14 @@ def main(argv: list[str] | None = None) -> int:
     notebook_mode = DBUTILS is not None and argv is None
     args = parse_args_from_widgets() if notebook_mode else parse_args(argv)
     start_date, end_date = validate_args(args)
+
+    if str(args.executar_ingestao).strip().lower() == "false":
+        LOGGER.info(
+            "executar_ingestao=false; ingestao Landing ignorada (dados ja enviados "
+            "externamente). run_id=%s",
+            args.run_id,
+        )
+        return 0
 
     local_mode = bool(args.local_dir)
     host = os.getenv("DATABRICKS_HOST", "").strip()
