@@ -1,0 +1,75 @@
+{
+  "statement_id": "01f20457-4f9a-1aed-893b-d3e1810750bb",
+  "status": {
+    "state": "SUCCEEDED"
+  },
+  "manifest": {
+    "format": "JSON_ARRAY",
+    "schema": {
+      "column_count": 2,
+      "columns": [
+        {
+          "name": "table_name",
+          "type_text": "STRING",
+          "type_name": "STRING",
+          "position": 0
+        },
+        {
+          "name": "comment",
+          "type_text": "STRING",
+          "type_name": "STRING",
+          "position": 1
+        }
+      ]
+    },
+    "total_chunk_count": 1,
+    "chunks": [
+      {
+        "chunk_index": 0,
+        "row_offset": 0,
+        "row_count": 8
+      }
+    ],
+    "total_row_count": 8,
+    "truncated": false
+  },
+  "result": {
+    "chunk_index": 0,
+    "row_offset": 0,
+    "row_count": 8,
+    "data_array": [
+      [
+        "bronze_clima_diario",
+        "Camada Bronze da API Open-Meteo (forecast diario): resposta bruta fiel por arquivo, com metadados de auditoria e location_id extraido do nome do arquivo. Formato Delta Lake."
+      ],
+      [
+        "bronze_localidades",
+        "Camada Bronze da API Open-Meteo (geocoding): resposta bruta fiel por arquivo, com metadados de auditoria da extracao. Formato Delta Lake."
+      ],
+      [
+        "gold_dim_localidade",
+        "Dimensao de localidades da camada Gold: uma linha por id_localidade, com atributos geograficos e fuso horario."
+      ],
+      [
+        "gold_dim_tempo",
+        "Dimensao de tempo da camada Gold: calendario continuo cobrindo o minimo e o maximo de datas observadas."
+      ],
+      [
+        "gold_fato_clima_diario",
+        "Fato diario de clima da camada Gold: uma linha por id_localidade e data, com chaves para as dimensoes Gold."
+      ],
+      [
+        "gold_resumo_meteorologico",
+        "Resumo mensal de clima por fuso horario, com metricas derivadas, acumulados e rankings, pronto para BI e Genie."
+      ],
+      [
+        "silver_clima_diario",
+        "Fato diario de clima por localidade (Open-Meteo): uma linha por id_localidade e data. Tratada, tipada e atualizada por MERGE incremental."
+      ],
+      [
+        "silver_localidades",
+        "Dimensao limpa de localidades da API Open-Meteo (geocoding), uma linha por id_localidade. Atualizada por MERGE incremental."
+      ]
+    ]
+  }
+}

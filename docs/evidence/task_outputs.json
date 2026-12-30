@@ -1,0 +1,264 @@
+{
+  "01_Bronze_Layer": {
+    "http_status": 200,
+    "body": {
+      "metadata": {
+        "job_id": 1071736327139564,
+        "run_id": 451328937310060,
+        "creator_user_name": "marcofpereira@msn.com",
+        "number_in_job": 451328937310060,
+        "original_attempt_run_id": 451328937310060,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "job_parameters": [
+          {
+            "name": "run_id",
+            "default": "",
+            "value": "entrega-20261230-01"
+          }
+        ],
+        "start_time": 1798638065619,
+        "setup_duration": 3000,
+        "execution_duration": 71000,
+        "cleanup_duration": 0,
+        "end_time": 1798638140103,
+        "trigger": "ONE_TIME",
+        "run_name": "01_Bronze_Layer",
+        "run_page_url": "https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/451328937310060",
+        "run_type": "JOB_RUN",
+        "parent_run_id": 655257670586366,
+        "tasks": [
+          {
+            "run_id": 451328937310060,
+            "task_key": "01_Bronze_Layer",
+            "notebook_task": {
+              "notebook_path": "/Users/marcofpereira@msn.com/FT-Engenharia/src/transformacao/01_bronze_layer",
+              "base_parameters": {
+                "run_id": "{{job.parameters.run_id}}",
+                "modo_carga": "incremental",
+                "catalogo": "workspace",
+                "schema": "pipeline_medallion",
+                "volume": "landing_raw_volume"
+              },
+              "source": "WORKSPACE"
+            },
+            "environment_key": "Default",
+            "state": {
+              "life_cycle_state": "TERMINATED",
+              "result_state": "SUCCESS",
+              "state_message": "",
+              "user_cancelled_or_timedout": false
+            },
+            "run_page_url": "https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/451328937310060",
+            "start_time": 1798638065619,
+            "setup_duration": 3000,
+            "execution_duration": 71000,
+            "cleanup_duration": 0,
+            "end_time": 1798638140103,
+            "attempt_number": 0,
+            "status": {
+              "state": "TERMINATED",
+              "termination_details": {
+                "code": "SUCCESS",
+                "type": "SUCCESS",
+                "message": ""
+              }
+            },
+            "effective_performance_target": "PERFORMANCE_OPTIMIZED"
+          }
+        ],
+        "task_key": "01_Bronze_Layer",
+        "format": "MULTI_TASK",
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "type": "SUCCESS",
+            "message": ""
+          }
+        },
+        "job_run_id": 655257670586366,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED"
+      },
+      "notebook_output": {}
+    }
+  },
+  "02_Silver_Layer": {
+    "http_status": 200,
+    "body": {
+      "metadata": {
+        "job_id": 1071736327139564,
+        "run_id": 941177768220860,
+        "creator_user_name": "marcofpereira@msn.com",
+        "number_in_job": 941177768220860,
+        "original_attempt_run_id": 941177768220860,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "job_parameters": [
+          {
+            "name": "run_id",
+            "default": "",
+            "value": "entrega-20261230-01"
+          }
+        ],
+        "start_time": 1798638140462,
+        "setup_duration": 2000,
+        "execution_duration": 72000,
+        "cleanup_duration": 0,
+        "end_time": 1798638215191,
+        "trigger": "ONE_TIME",
+        "run_name": "02_Silver_Layer",
+        "run_page_url": "https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/941177768220860",
+        "run_type": "JOB_RUN",
+        "parent_run_id": 655257670586366,
+        "tasks": [
+          {
+            "run_id": 941177768220860,
+            "task_key": "02_Silver_Layer",
+            "notebook_task": {
+              "notebook_path": "/Users/marcofpereira@msn.com/FT-Engenharia/src/transformacao/02_silver_layer",
+              "base_parameters": {
+                "run_id": "{{job.parameters.run_id}}",
+                "modo_carga": "incremental",
+                "catalogo": "workspace",
+                "schema": "pipeline_medallion"
+              },
+              "source": "WORKSPACE"
+            },
+            "environment_key": "Default",
+            "state": {
+              "life_cycle_state": "TERMINATED",
+              "result_state": "SUCCESS",
+              "state_message": "",
+              "user_cancelled_or_timedout": false
+            },
+            "run_page_url": "https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/941177768220860",
+            "start_time": 1798638140462,
+            "setup_duration": 2000,
+            "execution_duration": 72000,
+            "cleanup_duration": 0,
+            "end_time": 1798638215191,
+            "attempt_number": 0,
+            "status": {
+              "state": "TERMINATED",
+              "termination_details": {
+                "code": "SUCCESS",
+                "type": "SUCCESS",
+                "message": ""
+              }
+            },
+            "effective_performance_target": "PERFORMANCE_OPTIMIZED"
+          }
+        ],
+        "task_key": "02_Silver_Layer",
+        "format": "MULTI_TASK",
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "type": "SUCCESS",
+            "message": ""
+          }
+        },
+        "job_run_id": 655257670586366,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED"
+      },
+      "notebook_output": {}
+    }
+  },
+  "03_Gold_Layer": {
+    "http_status": 200,
+    "body": {
+      "metadata": {
+        "job_id": 1071736327139564,
+        "run_id": 520176625541744,
+        "creator_user_name": "marcofpereira@msn.com",
+        "number_in_job": 520176625541744,
+        "original_attempt_run_id": 520176625541744,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "job_parameters": [
+          {
+            "name": "run_id",
+            "default": "",
+            "value": "entrega-20261230-01"
+          }
+        ],
+        "start_time": 1798638215515,
+        "setup_duration": 2000,
+        "execution_duration": 71000,
+        "cleanup_duration": 0,
+        "end_time": 1798638289334,
+        "trigger": "ONE_TIME",
+        "run_name": "03_Gold_Layer",
+        "run_page_url": "https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/520176625541744",
+        "run_type": "JOB_RUN",
+        "parent_run_id": 655257670586366,
+        "tasks": [
+          {
+            "run_id": 520176625541744,
+            "task_key": "03_Gold_Layer",
+            "notebook_task": {
+              "notebook_path": "/Users/marcofpereira@msn.com/FT-Engenharia/src/transformacao/03_gold_layer",
+              "base_parameters": {
+                "catalogo": "workspace",
+                "schema": "pipeline_medallion",
+                "executar_manutencao": "false",
+                "executar_vacuum": "false"
+              },
+              "source": "WORKSPACE"
+            },
+            "environment_key": "Default",
+            "state": {
+              "life_cycle_state": "TERMINATED",
+              "result_state": "SUCCESS",
+              "state_message": "",
+              "user_cancelled_or_timedout": false
+            },
+            "run_page_url": "https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/520176625541744",
+            "start_time": 1798638215515,
+            "setup_duration": 2000,
+            "execution_duration": 71000,
+            "cleanup_duration": 0,
+            "end_time": 1798638289334,
+            "attempt_number": 0,
+            "status": {
+              "state": "TERMINATED",
+              "termination_details": {
+                "code": "SUCCESS",
+                "type": "SUCCESS",
+                "message": ""
+              }
+            },
+            "effective_performance_target": "PERFORMANCE_OPTIMIZED"
+          }
+        ],
+        "task_key": "03_Gold_Layer",
+        "format": "MULTI_TASK",
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "type": "SUCCESS",
+            "message": ""
+          }
+        },
+        "job_run_id": 655257670586366,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED"
+      },
+      "notebook_output": {}
+    }
+  }
+}

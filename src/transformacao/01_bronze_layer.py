@@ -16,6 +16,7 @@
 
 # DBTITLE 1,Configuracao e widgets
 import builtins
+import glob as glob_module
 import logging
 import os
 import re
@@ -102,19 +103,45 @@ def escape_sql_literal(value: str) -> str:
 
 
 def normalize_path(path: str) -> str:
-    """Normaliza file:/, file:/// e caminhos locais para comparar caminhos com o mesmo formato."""
-    return re.sub(r"^file:/+", "/", path).replace("\\", "/")
+    """Normaliza dbfs:/Volumes, file:/C:/ e barras para comparar caminhos no mesmo formato."""
+    path = re.sub(r"^dbfs:", "", path)
+    path = re.sub(r"^file:/+", "/", path)
+    return path.replace("\\", "/")
 
 
 def list_files(glob_pattern: str) -> list[str]:
-    """Lista arquivos via Hadoop FileSystem, funciona em Volumes UC e em filesystem local."""
-    jvm = SPARK._jvm
-    hadoop_path = jvm.org.apache.hadoop.fs.Path(glob_pattern)
-    fs = hadoop_path.getFileSystem(SPARK._jsc.hadoopConfiguration())
-    statuses = fs.globStatus(hadoop_path)
-    if not statuses:
-        return []
-    return sorted(str(status.getPath().toString()) for status in statuses)
+    """Lista arquivos sem acessar o JVM do Spark (compativel com serverless).
+
+    - Databricks: percorre o diretorio base com dbutils.fs.ls e filtra pelo glob.
+    - Execucao local: usa glob.glob do Python.
+    """
+    pattern = glob_pattern.replace("\\", "/")
+    if DBUTILS is None:
+        return sorted(normalize_path(path) for path in glob_module.glob(pattern, recursive=True))
+
+    first_wildcard = pattern.find("*")
+    if first_wildcard == -1:
+        root = pattern.rsplit("/", 1)[0]
+    else:
+        root = pattern[:first_wildcard].rsplit("/", 1)[0]
+
+    regex = re.compile(re.escape(pattern).replace(r"\*", "[^/]*"))
+    discovered: list[str] = []
+
+    def walk(directory: str) -> None:
+        try:
+            entries = DBUTILS.fs.ls(directory)
+        except Exception:
+            return
+        for entry in entries:
+            path = re.sub(r"^dbfs:", "", str(entry.path)).replace("\\", "/").rstrip("/")
+            if entry.isDir():
+                walk(path)
+            else:
+                discovered.append(path)
+
+    walk(root)
+    return sorted(path for path in discovered if regex.fullmatch(path))
 
 
 # COMMAND ----------
@@ -196,8 +223,15 @@ FORECAST_SCHEMA = StructType(
 
 
 def add_partition_metadata(df: DataFrame) -> DataFrame:
-    """Adiciona nome do arquivo, execucao, data de extracao e timestamp de carga."""
-    path_col = F.regexp_replace(F.input_file_name(), r"^file:/+", "/")
+    """Adiciona nome do arquivo, execucao, data de extracao e timestamp de carga.
+
+    O caminho chega em `_source_path` como literal, anexado no read arquivo a arquivo.
+    Isso evita input_file_name()/_metadata, que nao sao suportados em Unity Catalog
+    serverless.
+    """
+    path_col = F.regexp_replace(
+        F.regexp_replace(F.col("_source_path"), r"^file:/+", "/"), r"^dbfs:", ""
+    )
     return (
         df.withColumn("nome_arquivo_origem", path_col)
         .withColumn(
@@ -291,16 +325,25 @@ def load_bronze(
     )
 
     if not table_exists:
-        empty_df = add_specific_columns(add_partition_metadata(SPARK.createDataFrame([], base_schema)))
+        empty_base = SPARK.createDataFrame([], base_schema).withColumn(
+            "_source_path", F.lit("")
+        )
+        empty_df = add_specific_columns(add_partition_metadata(empty_base)).drop("_source_path")
         empty_df.write.format("delta").mode("ignore").saveAsTable(target)
 
     if new_files:
-        raw_df = (
+        frames = [
             SPARK.read.option("multiLine", "true")
             .schema(base_schema)
-            .json(new_files)
-        )
+            .json(source_path)
+            .withColumn("_source_path", F.lit(normalize_path(source_path)))
+            for source_path in new_files
+        ]
+        raw_df = frames[0]
+        for frame in frames[1:]:
+            raw_df = raw_df.unionByName(frame)
         bronze_df = add_specific_columns(add_partition_metadata(raw_df))
+        bronze_df = bronze_df.drop("_source_path")
         view_name = f"_stg_{target_name}"
         bronze_df.createOrReplaceTempView(view_name)
 

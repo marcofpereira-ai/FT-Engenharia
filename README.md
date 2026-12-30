@@ -349,10 +349,11 @@ DESCRIBE TABLE EXTENDED workspace.pipeline_medallion.gold_resumo_meteorologico;
 Para as **evidências do desafio**, capture: (a) o DAG do Job com as três tarefas em
 verde; (b) execuções concluídas com sucesso; (c) as tabelas das camadas Bronze,
 Silver e Gold visíveis no Unity Catalog; (d) o resultado das consultas acima e (e) `COMMENT`/colunas
-documentadas. Este repositório não contém credenciais nem screenshots de um workspace
-real — execute os passos acima no seu ambiente para gerar essas evidências.
+documentadas. A execução real desta entrega está exportada em
+[`docs/evidence/README.md`](docs/evidence/README.md) (configuração do Job, run de
+sucesso, saídas das tarefas e comentários do Unity Catalog).
 
-### 4.8 Validação local
+### 4.8 Validação local e no Databricks
 
 - **Testes rápidos:** 9 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
   (slug, `.env`, URL da Files API, payload do `run-now`), layout, SQL do Trusted Asset
@@ -363,12 +364,18 @@ real — execute os passos acima no seu ambiente para gerar essas evidências.
 - **Fluxo Spark/Delta local (baseline):** a execução local anterior à evolução sênior
   validou o fluxo `bronze 4/4 → silver 4/36 → gold 4`, a carga incremental sobreposta
   (`bronze 8/8 → silver 4/40 → gold 4`) e a idempotência em reexecuções, além do caso
-  `run_id` vazio. O ambiente local ficou instável/lento com Spark na validação da
-  evolução sênior; por isso a execução completa da Gold dimensional (4 tabelas),
-  constraints e Time Travel será validada diretamente no workspace Databricks.
-- **Pendente no Databricks real:** executar o Job, capturar o DAG, validar
-  constraints/comentários no Unity Catalog e gerar as evidências. Este ambiente não
-  possui credenciais Databricks configuradas.
+  `run_id` vazio.
+- **Execução real no Databricks (30/12/2026):** Job
+  `FT03_Pipeline_Medallion_OpenMeteo` (ID `1071736327139564`), run
+  `655257670586366` **SUCCESS** nas três tarefas (Bronze → Silver → Gold). Resultado:
+  `bronze_localidades=18`, `bronze_clima_diario=18`,
+  `silver_localidades=18`, `silver_clima_diario=126`,
+  `gold_dim_localidade=18`, `gold_dim_tempo=7`,
+  `gold_fato_clima_diario=126`, `gold_resumo_meteorologico=12`.
+  Constraints, unicidade de chaves, 21 colunas comentadas na Gold, retenção Delta e
+  Time Travel (`VERSION AS OF 22` → 126 registros) validados via SQL.
+- **Evidências:** [`docs/evidence/README.md`](docs/evidence/README.md) e arquivos JSON
+  de configuração do Job/run/saídas das tarefas/comentários.
 
 ---
 
@@ -472,8 +479,8 @@ o Job no seu workspace Databricks.
 | Landing em Volume por entidade/data/extração | Volume `landing/entidade=.../ano=.../mes=.../dia=.../extracao=...` | Implementado e validado localmente |
 | Bronze fiel em Delta com metadados | `01_bronze_layer.py` | Implementado e validado localmente |
 | Silver tipada, deduplicada e incrementada | `02_silver_layer.py` + constraints + MERGE | Implementado e validado localmente (baseline) |
-| Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado; validação completa pendente no Databricks |
-| Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Implementado no código; validação pendente no Databricks |
-| Workflow multi-tarefa e notebooks parametrizados | Job Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Código pronto; Job/evidências pendentes de acesso ao workspace |
-| README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Documentação/testes prontos; commit/push pendentes de token GitHub |
-| Agente Genie Marketing Performance | Prompts + Trusted Asset SQL | Configuração/benchmark dependem de acesso ao Databricks |
+| Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado e validado no Databricks (run `655257670586366`) |
+| Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` pronto para run com `executar_manutencao=true` |
+| Workflow multi-tarefa e notebooks parametrizados | Job Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
+| README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
+| Agente Genie Marketing Performance | Prompts + Trusted Asset SQL | Configuração/benchmark bloqueados: schema `workspace.subscription_demo` ausente no workspace |
