@@ -1,5 +1,9 @@
 # Migração do Genie para o dataset oficial do curso
 
+> **Escopo:** este guia se refere ao exercício complementar **Marketing Agent /
+> Harbourlight** (Genie). Ele **não é requisito obrigatório do FT03 oficial**; é um
+> extra opcional implementado no repositório.
+
 ## Situação atual
 
 - O Genie Space **Marketing Performance** (ID `01f2045bdb271eab9ffe0b20845283ab`) está

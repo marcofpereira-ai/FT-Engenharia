@@ -1,23 +1,24 @@
 # PRD - Product Requirements Document
-## Engenharia de Dados (FT03) & Agente Genie Marketing Performance
+## FT03 — Engenharia de Dados no Databricks (escopo oficial) + extra opcional Marketing Genie
 
 ## 1. Visão geral e contexto
 
-O projeto consolida a transição de **Análise de Dados para Engenharia de Dados** no
-ecossistema Databricks, aplicando boas práticas de engenharia, governança e IA. A
-entrega resolve dois desafios independentes e complementares:
+O escopo oficial do **FT03** consolida a transição de **Análise de Dados para Engenharia
+de Dados** no ecossistema Databricks, aplicando boas práticas de engenharia, governança
+e orquestração. As entregas obrigatórias são o pipeline medalhão, o Workflow, o
+repositório e as evidências, conforme a transcrição e o deck oficiais do desafio.
 
-1. **Pipeline de dados escalável e governado:** coleta de dados da API pública
-   Open-Meteo, Landing em Volume do Unity Catalog e transformação em arquitetura
-   medalhão (Bronze, Silver e Gold) em Delta Lake, com orquestração automatizada.
-2. **Agente de IA para decisão de marketing:** configuração do **Databricks Genie
-   Agent "Marketing Performance"** para a equipe de marketing da Harbourlight, que
-   responde em linguagem natural sobre CAC, Return on Spend, churn e campanhas usando
-   as tabelas `workspace.subscription_demo.*`.
+- **Pipeline oficial:** coleta Open-Meteo, Landing em Volume do Unity Catalog e
+  transformação em arquitetura medalhão (Bronze, Silver e Gold) em Delta Lake, com
+  ingestão como primeira tarefa do Workflow Databricks.
+- **Extra opcional (não exigido pelo FT03):** o **Databricks Genie Agent "Marketing
+  Performance"** foi implementado a partir de materiais complementares (exercício
+  Marketing Agent/Harbourlight) e usa `workspace.subscription_demo.*`. Ele não faz parte
+  dos critérios obrigatórios do FT03.
 
-> As tabelas de marketing são fornecidas pelo ambiente do curso. O pipeline
-> meteorológico não as popula; ele atende aos requisitos de engenharia do FT03. O
-> agente Genie é calibrado com regras de negócio, medidas, joins e Trusted Asset.
+> O pipeline meteorológico não popula as tabelas de marketing; o Genie é uma frente
+> independente e opcional, com dataset sintético calibrado enquanto o dataset original
+> do exercício complementar não é carregado.
 
 ## 2. Objetivos de negócio
 
@@ -27,9 +28,9 @@ entrega resolve dois desafios independentes e complementares:
   Unity Catalog (catálogo → schema → tabela, comentários e metadados por carga).
 - **Confiança analítica:** dados Silver/Gold limpos, tipados, deduplicados e
   idempotentes, com métricas de clima agregadas por fuso horário e mês.
-- **Self-service de marketing:** permitir que a equipe consulte métricas de campanhas
-  no Genie sem depender da equipe de dados, com SQL correto e respostas aderentes às
-  definições formais.
+- **Self-service de marketing (extra opcional):** permitir que a equipe consulte
+  métricas de campanhas no Genie, com SQL correto e respostas aderentes às definições
+  formais.
 
 ## 3. Escopo
 
@@ -40,10 +41,14 @@ entrega resolve dois desafios independentes e complementares:
 - Landing JSON bruto particionada em Volume do Unity Catalog.
 - Bronze fiel com metadados; Silver tratada com `MERGE` incremental; Gold analítica
   documentada e otimizada.
-- Job Databricks com tarefas encadeadas e notebooks parametrizados.
 - Job Databricks com a ingestão como primeira tarefa (Ingestão → Bronze → Silver → Gold) e
   GitHub Actions como fallback externo opcional de carga agendada/manual.
-- Calibração completa do Genie Agent de Marketing e Trusted Asset SQL.
+
+**Extras opcionais (não exigidos pelo FT03 oficial)**
+
+- Calibração do Genie Agent de Marketing e Trusted Asset SQL (dataset sintético
+  calibrado; migração para o dataset original do exercício é opcional).
+- Dashboard AI/BI.
 
 **Fora do escopo**
 
@@ -60,9 +65,9 @@ entrega resolve dois desafios independentes e complementares:
 | **RF03** | Bronze fiel em Delta com metadados | Criar `bronze_localidades` e `bronze_clima_diario` em Delta com schema fiel da API, adicionando `nome_arquivo_origem`, `id_execucao`, `data_extracao` e `data_carga_bronze`; carga idempotente por arquivo de origem. |
 | **RF04** | Silver tratada com upsert incremental | Gerar `silver_localidades` (grão `id_localidade`) e `silver_clima_diario` (grão `id_localidade`,`data`) explodindo arrays, tipando, limpando nulos nas chaves, deduplicando e aplicando `MERGE INTO`. |
 | **RF05** | Gold dimensional, analítica e documentada | Gerar `gold_dim_localidade`, `gold_dim_tempo`, `gold_fato_clima_diario` e `gold_resumo_meteorologico` (grão `fuso_horario`,`ano`,`mes`) com métricas derivadas, acumulados, rankings e pelo menos quatro perguntas de negócio atendidas; comentar tabelas/colunas no Unity Catalog, executar `OPTIMIZE` e demonstrar Time Travel/retenção. |
-| **RF06** | Orquestração automática | Job Databricks com tarefas `01_Bronze_Layer` → `02_Silver_Layer` → `03_Gold_Layer`, parametrizadas por widgets (`run_id`, `modo_carga`, `catalogo`, `schema`, `volume`, `executar_manutencao`, `executar_vacuum`). |
-| **RF07** | Automação externa | Workflow `.github/workflows/ingestao_api.yml` agendado e manual: executa a ingestão, envia ao Volume via Files API e dispara o Job via Jobs API quando `DATABRICKS_JOB_ID` estiver configurado. |
-| **RF08** | Agente Genie Marketing Performance | Criar o agente em `workspace.subscription_demo` com as 5 tabelas, joins definidos, instruções gerais (data limite `DATE'2025-12-31'`, clientes orgânicos, definições de CAC/RoS/Churn/CPL, agregação prévia antes do JOIN), medidas SQL e o Trusted Asset `04_marketing_agent_trusted_assets.sql`. |
+| **RF06** | Orquestração automática | Job Databricks com tarefas `00_Landing_Ingestion` → `01_Bronze_Layer` → `02_Silver_Layer` → `03_Gold_Layer`, parametrizadas por widgets (`run_id`, `modo_carga`, `catalogo`, `schema`, `volume`, `executar_manutencao`, `executar_vacuum`). |
+| **RF07** | Fallback externo opcional | Workflow `.github/workflows/ingestao_api.yml` agendado e manual: executa a ingestão, envia ao Volume via Files API e dispara o Job via Jobs API quando `DATABRICKS_JOB_ID` estiver configurado. |
+| **RF08** | **[Extra opcional]** Agente Genie Marketing Performance | Criar o agente em `workspace.subscription_demo` com as 5 tabelas, joins definidos, instruções gerais (data limite `DATE'2025-12-31'`, clientes orgânicos, definições de CAC/RoS/Churn/CPL, agregação prévia antes do JOIN), medidas SQL e o Trusted Asset `04_marketing_agent_trusted_assets.sql`. |
 | **RF09** | Qualidade e testes | Aplicar constraints `CHECK` nas tabelas Silver, validar unicidade das chaves após MERGE e manter suíte de testes rápidos/CI (ingestão, SQL, YAML, compilação e layout). |
 
 ## 5. Requisitos não funcionais
@@ -93,7 +98,7 @@ entrega resolve dois desafios independentes e complementares:
    tabelas das camadas Bronze/Silver/Gold visíveis no Unity Catalog, resultado de
    consultas de validação, constraints e Delta History/Time Travel. Devem ser coletadas
    no workspace após a execução (o repositório não contém credenciais nem screenshots).
-5. **Agente Genie calibrado:** respostas corretas às 5 perguntas de benchmark, em chats
+5. **[Extra opcional — não exigido pelo FT03] Agente Genie calibrado:** respostas corretas às 5 perguntas de benchmark, em chats
    novos:
 
    | # | Pergunta | Resposta esperada |
@@ -111,5 +116,5 @@ entrega resolve dois desafios independentes e complementares:
 | Bloqueio de internet no Free Edition | Ingestão dentro do Workflow quando a API é acessível (validado); fallback externo GitHub Actions/local + Files API + Jobs API. |
 | Indisponibilidade/limite da API pública | Retry com backoff, respeito a `Retry-After`, pausa entre chamadas, falha explícita e manifesto. |
 | Duplicidade em reprocessamentos | Chaves de MERGE, `ROW_NUMBER` por carga mais recente e recálculo determinístico da Gold. |
-| Respostas incorretas do Genie | Instruções rígidas, joins documentados, medidas customizadas e Trusted Asset com CTEs pré-agregadas. |
+| Respostas incorretas do Genie (extra) | Instruções rígidas, joins documentados, medidas customizadas e Trusted Asset com CTEs pré-agregadas. |
 | Credenciais expostas | `.env` ignorado, GitHub Secrets, nenhum token em código/log. |

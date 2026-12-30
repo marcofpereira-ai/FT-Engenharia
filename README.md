@@ -12,10 +12,10 @@ camadas Bronze/Silver/Gold em Delta Lake e orquestração via **Databricks Workf
 Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 (prompts, medidas SQL, joins e Trusted Asset).
 
-**Status:** ✅ pipeline executado com sucesso no Databricks (`run 654808806491368`, 4 tarefas) · 🧪
-CI e testes passando · ✅ Genie **Marketing Performance** configurado e **5/5 perguntas**
-do benchmark validadas (com dataset sintético de demonstração) · ⚠️ o dataset oficial
-do curso não está disponível neste workspace.
+**Status:** ✅ pipeline oficial executado com sucesso no Databricks
+(`run 654808806491368`, 4 tarefas) · 🧪 CI e testes passando · ✅ extra opcional:
+Genie **Marketing Performance** configurado e **5/5 perguntas** do benchmark validadas
+com dataset sintético de demonstração (não é requisito oficial do FT03).
 
 > **Escopo e rastreabilidade:** as entregas obrigatórias do **FT03** são o pipeline
 > medalhão (Landing → Bronze → Silver → Gold), o Workflow encadeado, o repositório e as
@@ -205,7 +205,7 @@ seja restrita.
 
 ---
 
-## Agente Genie • Marketing Performance
+## Extra opcional • Agente Genie Marketing Performance
 
 O Genie Space **Marketing Performance** foi criado no workspace com as cinco tabelas,
 joins, instruções gerais, medidas SQL e o Trusted Asset:
@@ -216,7 +216,7 @@ joins, instruções gerais, medidas SQL e o Trusted Asset:
 - [`src/app/04_marketing_agent_trusted_assets.sql`](src/app/04_marketing_agent_trusted_assets.sql)
   — Trusted Asset com CTEs `spend`, `acquired` e `revenue` agregadas antes do JOIN.
 
-**Dados:** como o schema oficial `workspace.subscription_demo` não existe neste
+**Dados:** como o schema esperado pelo material complementar `workspace.subscription_demo` não existe neste
 workspace, ele foi provisionado com um dataset **sintético de demonstração** gerado por
 [`scripts/generate_synthetic_subscription_demo.py`](scripts/generate_synthetic_subscription_demo.py),
 calibrado aos gabaritos do exercício e marcado como sintético em todos os comentários
@@ -240,9 +240,10 @@ Configuração e resultados completos: [`docs/evidence/genie_space_config.json`]
 [`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json) e
 [`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json).
 
-### Migrando para o dataset oficial
+### Extra do Genie: migrando para o dataset original do exercício Marketing Agent (opcional)
 
-Quando o dataset oficial do curso estiver disponível, use o playbook
+Se você quiser concluir também o exercício complementar Marketing Agent com o dataset
+original (que não é exigido pelo FT03 oficial), use o playbook
 [`docs/genie/official_dataset_migration.md`](docs/genie/official_dataset_migration.md):
 
 ```bash

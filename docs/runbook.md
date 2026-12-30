@@ -2,6 +2,8 @@
 
 > **Guia detalhado de execução e operação.** Para a visão geral do projeto, resultados,
 > arquitetura e quick start, consulte o [`README.md`](../README.md).
+> O bloco Marketing Genie é um **extra opcional** baseado em materiais complementares;
+> os requisitos oficiais do FT03 são o pipeline medalhão, o Workflow e as evidências.
 
 Documentação técnica completa e guia de execução da entrega **FT03 - Engenharia de Dados
 no Databricks**. O repositório contempla duas frentes independentes:
@@ -383,7 +385,7 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
 
 ---
 
-## 5. Agente Genie "Marketing Performance"
+## 5. Extra opcional — Agente Genie "Marketing Performance"
 
 As regras completas estão em [`agents.md`](agents.md) e
 [`prompts/marketing_genie_prompts.md`](prompts/marketing_genie_prompts.md).
@@ -490,4 +492,4 @@ o Job no seu workspace Databricks.
 | Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` executado via SQL Warehouse em 30/12/2026 |
 | Workflow multi-tarefa e notebooks parametrizados | Job Ingestão → Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
 | README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
-| Agente Genie Marketing Performance | Prompts + Trusted Asset SQL + Space configurado | Configurado e benchmark 5/5 validado com dataset sintético calibrado; dataset oficial do curso ausente neste workspace |
+| **[Extra opcional] Agente Genie Marketing Performance** | Prompts + Trusted Asset SQL + Space configurado | Configurado e benchmark 5/5 validado com dataset sintético calibrado; não exigido pelo FT03 oficial |

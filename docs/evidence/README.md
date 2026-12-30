@@ -103,7 +103,7 @@ As quatro perguntas de negócio do `README`/`spec.md` são respondidas pelas col
 - [`table_comments.json`](table_comments.json) — retorno da consulta de comentários
   das tabelas no Unity Catalog.
 
-## Genie — Marketing Performance (dataset sintético)
+## Extra opcional — Genie Marketing Performance (dataset sintético; não exigido pelo FT03)
 
 O schema oficial do curso não existe neste workspace. Para fechar a frente de IA, as
 cinco tabelas foram provisionadas em `workspace.subscription_demo` com um dataset
@@ -135,11 +135,12 @@ os gabaritos do exercício (não é o dado oficial do curso).
 [`genie_benchmark_sql_validation.json`](genie_benchmark_sql_validation.json) e
 [`synthetic_dataset_summary.json`](synthetic_dataset_summary.json).
 
-> Para submissão oficial do curso, substitua o dataset sintético pelo ambiente/dataset
-> provisionado pelo curso (ou mantenha a transparência de que se trata de uma
-> demonstração calibrada).
+> Este Genie pertence ao exercício complementar Marketing Agent; não é requisito
+> obrigatório do FT03. Se for usar esse exercício como entrega adicional, substitua o
+> dataset sintético pelo ambiente/dataset original (ou mantenha a transparência de que
+> se trata de uma demonstração calibrada).
 
-## Prontidão para o dataset oficial
+## Prontidão para o dataset original do exercício complementar (extra)
 
 - **Validação automática do Genie:** `python scripts/validate_genie_benchmark.py`
   aprovou **6/6 critérios** sobre [`genie_benchmark_results.json`](genie_benchmark_results.json)
