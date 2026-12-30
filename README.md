@@ -103,7 +103,10 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 ├── prompts/
 │   └── marketing_genie_prompts.md # Prompts, instruções, medidas e Trusted Asset
 ├── scripts/
-│   └── generate_synthetic_subscription_demo.py # Fallback sintético calibrado
+│   ├── generate_synthetic_subscription_demo.py # Fallback sintético calibrado
+│   ├── replace_subscription_demo.py           # Troca para o dataset oficial + validação
+│   ├── run_genie_benchmark.py                 # Benchmark Genie em 5 conversas novas
+│   └── validate_genie_benchmark.py            # Valida as respostas contra os gabaritos
 ├── src/
 │   ├── ingestao/
 │   │   └── 00_landing_api_ingestion.py
@@ -118,6 +121,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 │   └── test_assets.py
 ├── docs/
 │   ├── runbook.md                 # Guia detalhado de execução/operação
+│   ├── genie/official_dataset_migration.md # Playbook de troca para o dado oficial
 │   ├── evidence/                  # Evidências reais do Databricks (JSON + resumo)
 │   └── assets/                    # Diagramas SVG (arquitetura, Gold, DAG)
 └── .github/

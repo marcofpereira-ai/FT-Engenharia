@@ -30,7 +30,7 @@ jobs:
           python -m pip install requests urllib3 pyflakes pytest PyYAML sqlglot
 
       - name: Pyflakes
-        run: python -m pyflakes src tests
+        run: python -m pyflakes src tests scripts
 
       - name: Pytest
         run: python -m pytest -q

@@ -1,0 +1,69 @@
+{
+  "target": "workspace.subscription_demo_scratch",
+  "cac": {
+    "Marketplace Listing": 172.0,
+    "Newsletter Nurture": 40.0,
+    "Re-engagement Emails": 90.0,
+    "Brand Search": 71.0,
+    "Reseller Referral Program": 219.0,
+    "Generic Search": 321.0,
+    "Product Webinar Series": 129.0,
+    "LinkedIn Sponsored Content": 385.0,
+    "Facebook Lead Ads": 489.0,
+    "Competitor Keywords": 892.0,
+    "YouTube Pre-roll": 1483.0,
+    "Virtual Industry Summit": 2714.0
+  },
+  "return_on_spend": {
+    "Marketplace Listing": 2.0,
+    "Newsletter Nurture": 2.0,
+    "Re-engagement Emails": 2.0,
+    "Brand Search": 2.0,
+    "Reseller Referral Program": 2.0,
+    "Generic Search": 2.0,
+    "Product Webinar Series": 2.0,
+    "LinkedIn Sponsored Content": 2.0,
+    "Facebook Lead Ads": 1.39,
+    "Competitor Keywords": 1.05,
+    "YouTube Pre-roll": 0.84,
+    "Virtual Industry Summit": 0.76
+  },
+  "churn_pct": {
+    "Marketplace Listing": 26.5,
+    "Newsletter Nurture": 24.6,
+    "Re-engagement Emails": 20.0,
+    "Brand Search": 21.0,
+    "Reseller Referral Program": 20.7,
+    "Generic Search": 17.0,
+    "Product Webinar Series": 22.4,
+    "LinkedIn Sponsored Content": 18.1,
+    "Facebook Lead Ads": 20.3,
+    "Competitor Keywords": 24.1,
+    "YouTube Pre-roll": 21.1,
+    "Virtual Industry Summit": 12.1
+  },
+  "underperformers": [
+    "Competitor Keywords",
+    "Facebook Lead Ads",
+    "Virtual Industry Summit",
+    "YouTube Pre-roll"
+  ],
+  "gasto_jul_dez_2025": 449159,
+  "q5": {
+    "saved_spend_2025": "551738",
+    "lost_customers_2025": "432",
+    "total_spend_2025": "849978",
+    "total_customers_2025": "2143"
+  },
+  "checks": {
+    "cac_12_campanhas": true,
+    "underperformers": true,
+    "churn_por_campanha": true,
+    "gasto_jul_dez_2025_449159": true,
+    "q5_saved_spend_551738": true,
+    "q5_lost_customers_432": true,
+    "q5_total_spend_849978": true,
+    "q5_total_customers_2143": true
+  },
+  "all_passed": true
+}

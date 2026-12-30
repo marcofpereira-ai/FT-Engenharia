@@ -132,3 +132,18 @@ os gabaritos do exercício (não é o dado oficial do curso).
 > Para submissão oficial do curso, substitua o dataset sintético pelo ambiente/dataset
 > provisionado pelo curso (ou mantenha a transparência de que se trata de uma
 > demonstração calibrada).
+
+## Prontidão para o dataset oficial
+
+- **Validação automática do Genie:** `python scripts/validate_genie_benchmark.py`
+  aprovou **6/6 critérios** sobre [`genie_benchmark_results.json`](genie_benchmark_results.json)
+  (CAC, underperformers, gasto jul–dez, churn e totais de Q5); resumo em
+  [`genie_benchmark_validation_summary.json`](genie_benchmark_validation_summary.json).
+- **Runner versionado:** `scripts/run_genie_benchmark.py` foi executado com sucesso em
+  5 conversas novas (saída temporária validada 6/6; variação de aliases Q5 tratada pelo
+  validador).
+- **Loader do dataset oficial:** `scripts/replace_subscription_demo.py --confirm-replace`
+  foi testado ponta a ponta em um schema temporário com os CSVs sintéticos
+  (`upload -> CREATE TABLE -> comentários -> validação`), retornando **8/8 OK**; o schema
+  temporário foi removido. Evidência: [`loader_dry_run_validation.json`](loader_dry_run_validation.json).
+- **Playbook:** [`docs/genie/official_dataset_migration.md`](../genie/official_dataset_migration.md).

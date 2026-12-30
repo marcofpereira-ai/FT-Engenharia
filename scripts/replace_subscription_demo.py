@@ -333,6 +333,8 @@ def main() -> None:
         if not args.source_dir or not source_dir.is_dir():
             raise SystemExit("Informe --source-dir com os arquivos originais.")
         files = find_source_files(source_dir)
+        schema_fqn = args.target if args.target.count(".") == 1 else args.target.rsplit(".", 1)[0]
+        db.sql(f"CREATE SCHEMA IF NOT EXISTS {schema_fqn}")
         for table, (path, fmt) in files.items():
             db.upload(args.volume_path.rstrip("/"), path.name, path.read_bytes())
             print("upload:", table, path.name, fmt)

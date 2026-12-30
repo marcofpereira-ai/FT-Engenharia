@@ -1,0 +1,77 @@
+{
+  "results_file": "docs/evidence/genie_benchmark_results.json",
+  "checks": {
+    "q1_cac_12_campanhas": true,
+    "q2_underperformers": true,
+    "q3_gasto_jul_dez_2025_449159": true,
+    "q4_churn_12_campanhas": true,
+    "q5_saved_spend_551738": true,
+    "q5_lost_customers_432": true
+  },
+  "all_passed": true,
+  "details": {
+    "q1_cac": {
+      "Virtual Industry Summit": 2714.0,
+      "YouTube Pre-roll": 1483.0,
+      "Competitor Keywords": 892.0,
+      "Facebook Lead Ads": 489.0,
+      "LinkedIn Sponsored Content": 385.0,
+      "Generic Search": 321.0,
+      "Reseller Referral Program": 219.0,
+      "Marketplace Listing": 172.0,
+      "Product Webinar Series": 129.0,
+      "Re-engagement Emails": 90.0,
+      "Brand Search": 71.0,
+      "Newsletter Nurture": 40.0
+    },
+    "q2_rows": [
+      {
+        "campaign_name": "Virtual Industry Summit",
+        "channel": "Events",
+        "spend": "2714000",
+        "paid_net_revenue": "2062640.0",
+        "return_on_spend": "0.76"
+      },
+      {
+        "campaign_name": "YouTube Pre-roll",
+        "channel": "Social Media",
+        "spend": "1483000",
+        "paid_net_revenue": "1245720.0",
+        "return_on_spend": "0.84"
+      },
+      {
+        "campaign_name": "Competitor Keywords",
+        "channel": "Paid Search",
+        "spend": "892000",
+        "paid_net_revenue": "936600.0",
+        "return_on_spend": "1.05"
+      },
+      {
+        "campaign_name": "Facebook Lead Ads",
+        "channel": "Social Media",
+        "spend": "489000",
+        "paid_net_revenue": "679710.0",
+        "return_on_spend": "1.39"
+      }
+    ],
+    "q3_spend": 449159.0,
+    "q4_churn": {
+      "Marketplace Listing": 26.5,
+      "Newsletter Nurture": 24.6,
+      "Competitor Keywords": 24.1,
+      "Product Webinar Series": 22.4,
+      "YouTube Pre-roll": 21.1,
+      "Brand Search": 21.0,
+      "Reseller Referral Program": 20.7,
+      "Facebook Lead Ads": 20.3,
+      "Re-engagement Emails": 20.0,
+      "LinkedIn Sponsored Content": 18.1,
+      "Generic Search": 17.0,
+      "Virtual Industry Summit": 12.1
+    },
+    "q5": {
+      "saved_spend_2025": "551738",
+      "lost_customers_2025": "432"
+    }
+  }
+}
