@@ -225,6 +225,26 @@ Configuração e resultados completos: [`docs/evidence/genie_space_config.json`]
 [`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json) e
 [`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json).
 
+### Migrando para o dataset oficial
+
+Quando o dataset oficial do curso estiver disponível, use o playbook
+[`docs/genie/official_dataset_migration.md`](docs/genie/official_dataset_migration.md):
+
+```bash
+# verificar tabelas oficiais ja existentes
+python scripts/replace_subscription_demo.py --verify-only
+
+# ou carregar arquivos oficiais e sobrescrever as tabelas
+python scripts/replace_subscription_demo.py --source-dir data/official_subscription_demo --confirm-replace
+
+# refazer o benchmark das 5 perguntas em conversas novas
+python scripts/run_genie_benchmark.py --space-id 01f2045bdb271eab9ffe0b20845283ab \
+  --output docs/evidence/genie_benchmark_results_official.json
+```
+
+O Genie Space já aponta para `workspace.subscription_demo.*`, então a troca dos dados
+não exige alterar o agente.
+
 ---
 
 ## Evidências
