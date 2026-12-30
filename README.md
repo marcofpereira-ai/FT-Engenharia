@@ -111,6 +111,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
 ├── requirements-dev.txt           # Dependências de testes/qualidade
 ├── .env.example                   # Template de variáveis (sem segredos)
 ├── .gitignore
+├── .document.exemplo/             # Modelo de organização dos documentos locais (sem conteúdo real)
 ├── prompts/
 │   └── marketing_genie_prompts.md # Prompts, instruções, medidas e Trusted Asset
 ├── scripts/
@@ -296,9 +297,11 @@ não exige alterar o agente.
 
 > **Escopo:** a transcrição oficial cita o dashboard AI/BI como **opcional** (sem
 > penalidade se não for feito) e menciona Genie/agentes apenas como trabalho futuro
-> fora do FT03. As sugestões da conversa em `.document/repositório GitHub.txt` foram
-> aproveitadas como extras: um Genie setorial com metadados/regras e um dashboard
-> sobre as tabelas Gold, ambos usando os dados reais da API Open-Meteo.
+> fora do FT03. As sugestões da conversa de referência com o agente de IA (arquivo
+> local em `.document/`, pasta ignorada pelo Git; modelo em
+> [`.document.exemplo/`](.document.exemplo/README.md)) foram aproveitadas como extras:
+> um Genie setorial com metadados/regras e um dashboard sobre as tabelas Gold, ambos
+> usando os dados reais da API Open-Meteo.
 
 ### Genie "Clima Brasil — Open-Meteo"
 

@@ -54,6 +54,12 @@ def test_workflow_yaml_has_schedule_and_manual_trigger():
     )
 
 
+def test_internal_documents_are_ignored_and_example_is_versioned():
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert ".document/" in [line.strip() for line in gitignore]
+    assert (ROOT / ".document.exemplo" / "README.md").is_file()
+
+
 def test_python_sources_compile():
     import py_compile
 

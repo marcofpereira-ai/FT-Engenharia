@@ -449,5 +449,6 @@ Colunas: `id_localidade` (FK `gold_dim_localidade`), `data` (FK `gold_dim_tempo`
   `GET` confirma `lifecycle_state = ACTIVE`; a rota de publish retornou
   `404 ENDPOINT_NOT_FOUND` neste workspace. Evidências em
   `docs/evidence/climate_dashboard_*.json`.
-- Ambos foram sugeridos na conversa `.document/repositório GitHub.txt` e são extras
-  sobre os dados da API; não substituem os entregáveis oficiais do FT03.
+- Ambos foram sugeridos na conversa de referência com o agente de IA (arquivo local em
+  `.document/`, ignorado pelo Git) e são extras sobre os dados da API; não substituem
+  os entregáveis oficiais do FT03.

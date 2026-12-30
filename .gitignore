@@ -22,6 +22,9 @@ ENV/
 *.key
 *.token
 
+# Documentos internos de referencia (locais, nao versionar)
+.document/
+
 # Dados locais / landing de teste
 data/
 landing/

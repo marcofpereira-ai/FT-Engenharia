@@ -100,8 +100,9 @@ agendador diário do Job oficial (`mode=trigger`) e mantém o fallback externo
     └── test_assets.py              # Layout, SQL, YAML e compilação
 ```
 
-A pasta `.document/` contém os PDFs e a transcrição usados como base do desafio e foi
-mantida apenas como material de referência.
+A pasta `.document/` é destinada aos PDFs e transcrições usados como base do desafio,
+mas é **local e ignorada pelo Git**. O repositório versiona apenas o modelo
+[`.document.exemplo/`](../.document.exemplo/README.md), sem conteúdo real.
 
 ---
 
@@ -479,10 +480,11 @@ Os gabaritos completos (12 campanhas) estão na seção 7 de
 
 ## 6. Extras opcionais com dados da API — Genie climático e AI/BI Dashboard
 
-Esses extras foram sugeridos na conversa `.document/repositório GitHub.txt` e
-implementados sobre as tabelas Gold do Open-Meteo. A transcrição oficial trata o
-dashboard AI/BI como opcional e Genie/agentes como trabalho futuro fora do escopo;
-portanto **não são entregáveis obrigatórios do FT03**.
+Esses extras foram sugeridos na conversa de referência com o agente de IA (arquivo
+local em `.document/`, ignorado pelo Git) e implementados sobre as tabelas Gold do
+Open-Meteo. A transcrição oficial trata o dashboard AI/BI como opcional e
+Genie/agentes como trabalho futuro fora do escopo; portanto **não são entregáveis
+obrigatórios do FT03**.
 
 ### 6.1 Genie "Clima Brasil — Open-Meteo"
 
