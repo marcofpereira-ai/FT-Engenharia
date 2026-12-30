@@ -78,8 +78,10 @@ As quatro perguntas de negócio do `README`/`spec.md` são respondidas pelas col
   e `delta.logRetentionDuration = interval 30 days` configuradas nas tabelas Gold.
 - **Comentários:** as 8 tabelas possuem comentário no Unity Catalog; a
   `gold_resumo_meteorologico` tem 21 colunas com comentário.
-- **OPTIMIZE:** o parâmetro do Job estava com `executar_manutencao = false` nesta
-  execução; o notebook está pronto para executar com `true` (validar em nova run).
+- **OPTIMIZE:** executado com sucesso via SQL Warehouse em
+  `gold_fato_clima_diario` e `gold_resumo_meteorologico` em 30/12/2026
+  (`statement execution` → `SUCCEEDED`); o notebook também permite executar via
+  widget `executar_manutencao = true`.
 
 ## Arquivos de evidência
 

@@ -480,7 +480,7 @@ o Job no seu workspace Databricks.
 | Bronze fiel em Delta com metadados | `01_bronze_layer.py` | Implementado e validado localmente |
 | Silver tipada, deduplicada e incrementada | `02_silver_layer.py` + constraints + MERGE | Implementado e validado localmente (baseline) |
 | Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado e validado no Databricks (run `655257670586366`) |
-| Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` pronto para run com `executar_manutencao=true` |
+| Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` executado via SQL Warehouse em 30/12/2026 |
 | Workflow multi-tarefa e notebooks parametrizados | Job Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
 | README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
 | Agente Genie Marketing Performance | Prompts + Trusted Asset SQL | Configuração/benchmark bloqueados: schema `workspace.subscription_demo` ausente no workspace |
