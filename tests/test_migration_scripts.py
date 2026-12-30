@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -26,6 +27,14 @@ def test_benchmark_has_five_questions():
     assert len(benchmark.QUESTIONS) == 5
     assert benchmark.QUESTIONS[0].startswith("What is the customer acquisition cost")
     assert benchmark.QUESTIONS[4].startswith("If we stopped every costly campaign")
+
+
+def test_climate_questions_file_has_five_questions():
+    questions = json.loads(
+        (ROOT / "docs/evidence/climate_genie_questions.json").read_text(encoding="utf-8")
+    )
+    assert len(questions) == 5
+    assert all(isinstance(question, str) and question.strip() for question in questions)
 
 
 def test_expected_gabaritos_have_twelve_campaigns():

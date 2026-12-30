@@ -15,7 +15,8 @@ Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 **Status:** ✅ pipeline oficial executado com sucesso no Databricks
 (`run 654808806491368`, 4 tarefas) · 🧪 CI e testes passando · ✅ extra opcional:
 Genie **Marketing Performance** configurado e **5/5 perguntas** do benchmark validadas
-com dataset sintético de demonstração (não é requisito oficial do FT03).
+com dataset sintético de demonstração (não é requisito oficial do FT03) · ✅ extras
+opcionais com dados da API: **Climate Genie 5/5** e **dashboard AI/BI criado/ativo**.
 
 > **Escopo e rastreabilidade:** as entregas obrigatórias do **FT03** são o pipeline
 > medalhão (Landing → Bronze → Silver → Gold), o Workflow encadeado, o repositório e as
@@ -263,6 +264,66 @@ não exige alterar o agente.
 
 ---
 
+## Extras opcionais com dados da API • Climate Genie e AI/BI Dashboard
+
+> **Escopo:** a transcrição oficial cita o dashboard AI/BI como **opcional** (sem
+> penalidade se não for feito) e menciona Genie/agentes apenas como trabalho futuro
+> fora do FT03. As sugestões da conversa em `.document/repositório GitHub.txt` foram
+> aproveitadas como extras: um Genie setorial com metadados/regras e um dashboard
+> sobre as tabelas Gold, ambos usando os dados reais da API Open-Meteo.
+
+### Genie "Clima Brasil — Open-Meteo"
+
+- **Space ID:** `01f204922fb81dabbe2b268a0f07f171`
+- **Tabelas Gold:** `gold_fato_clima_diario`, `gold_resumo_meteorologico`,
+  `gold_dim_localidade` e `gold_dim_tempo` em `workspace.pipeline_medallion`.
+- **Configuração:** descrições e sinônimos de colunas, joins documentados, instruções
+  gerais (período fixo até `2026-12-29`, proibição de `CURRENT_DATE`/`NOW`), 4 medidas
+  SQL, SQL de exemplo/Trusted Asset e perguntas de amostra.
+- **Benchmark 5/5 (conversas novas via API), cada valor conferido por SQL na Gold:**
+
+| # | Pergunta | Resultado |
+|---|---|---|
+| 1 | Fuso com maior precipitação total | America/Sao_Paulo — **118,5 mm** |
+| 2 | Fuso com maior temperatura média | America/Cuiaba — **30,73 °C** |
+| 3 | Maior amplitude térmica em um único dia | São Paulo — **14,5 °C** em 2026-12-24 |
+| 4 | Temperatura média geral em 2026-12-23 | **28,34 °C** |
+| 5 | Maior velocidade máxima de vento | Aeroporto de Fernando de Noronha — **32,5 km/h** em 2026-12-23 |
+
+```bash
+python scripts/run_genie_benchmark.py --space-id 01f204922fb81dabbe2b268a0f07f171 \
+  --questions-file docs/evidence/climate_genie_questions.json \
+  --output docs/evidence/climate_genie_benchmark_results.json
+```
+
+**Evidências:** [`climate_genie_space_config.json`](docs/evidence/climate_genie_space_config.json),
+[`climate_genie_space_created.json`](docs/evidence/climate_genie_space_created.json),
+[`climate_genie_questions.json`](docs/evidence/climate_genie_questions.json),
+[`climate_genie_benchmark_results.json`](docs/evidence/climate_genie_benchmark_results.json)
+e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json).
+
+### Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)"
+
+- **Dashboard ID:** `01f204925e351cc4a89c7cb1c47bc8e5`
+- **Caminho no workspace:** `/Users/marcofpereira@msn.com/Clima Brasil — Open-Meteo (Gold).lvdash.json`
+- **Criação:** Lakeview API (`POST /api/2.0/lakeview/dashboards`, HTTP 200), com
+  warehouse `5501c13ea10c94cd`; `GET` confirma `lifecycle_state = ACTIVE`, 1 página,
+  4 datasets e 8 widgets.
+- **Conteúdo:** cabeçalho, 3 contadores (localidades, registros diários, temperatura
+  média), barras de precipitação total por fuso, linha de temperatura média diária,
+  tabela de ranking mensal (`gold_resumo_meteorologico`) e rodapé.
+- **Publicação:** a criação foi confirmada; a rota
+  `POST /api/2.0/lakeview/dashboards/{id}/publish` retorna `404 ENDPOINT_NOT_FOUND`
+  neste workspace, então não há etapa separada de publicação via API. O dashboard
+  está criado e ativo no workspace para abertura na UI.
+
+**Evidências:** [`climate_dashboard.json`](docs/evidence/climate_dashboard.json)
+(definição serializada), [`climate_dashboard_created.json`](docs/evidence/climate_dashboard_created.json)
+(resposta da criação) e [`climate_dashboard_get.json`](docs/evidence/climate_dashboard_get.json)
+(consulta que confirma `ACTIVE`).
+
+---
+
 ## Evidências
 
 ![DAG do Job](docs/assets/dag.svg)
@@ -270,6 +331,8 @@ não exige alterar o agente.
 - Resumo: [`docs/evidence/README.md`](docs/evidence/README.md)
 - Genie — configuração do Space: [`docs/evidence/genie_space_config.json`](docs/evidence/genie_space_config.json)
 - Genie — benchmark das 5 perguntas: [`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json)
+- Climate Genie — configuração e benchmark: [`docs/evidence/climate_genie_space_config.json`](docs/evidence/climate_genie_space_config.json) e [`docs/evidence/climate_genie_benchmark_results.json`](docs/evidence/climate_genie_benchmark_results.json)
+- Dashboard AI/BI — definição e retorno `ACTIVE`: [`docs/evidence/climate_dashboard.json`](docs/evidence/climate_dashboard.json) e [`docs/evidence/climate_dashboard_get.json`](docs/evidence/climate_dashboard_get.json)
 - Dataset sintético (resumo): [`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json)
 - Configuração do Job: [`docs/evidence/job_config.json`](docs/evidence/job_config.json)
 - Run de sucesso: [`docs/evidence/job_run_success.json`](docs/evidence/job_run_success.json)

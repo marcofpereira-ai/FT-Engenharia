@@ -11,10 +11,13 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
 - **Pipeline oficial:** coleta Open-Meteo, Landing em Volume do Unity Catalog e
   transformação em arquitetura medalhão (Bronze, Silver e Gold) em Delta Lake, com
   ingestão como primeira tarefa do Workflow Databricks.
-- **Extra opcional (não exigido pelo FT03):** o **Databricks Genie Agent "Marketing
-  Performance"** foi implementado a partir de materiais complementares (exercício
-  Marketing Agent/Harbourlight) e usa `workspace.subscription_demo.*`. Ele não faz parte
-  dos critérios obrigatórios do FT03.
+- **Extras opcionais (não exigidos pelo FT03):** (a) o **Databricks Genie Agent
+  "Marketing Performance"** foi implementado a partir de materiais complementares
+  (exercício Marketing Agent/Harbourlight) e usa `workspace.subscription_demo.*`;
+  (b) com os dados da própria API Open-Meteo, foram criados o Genie **"Clima Brasil —
+  Open-Meteo"** (5/5 perguntas de benchmark validadas) e o dashboard AI/BI **"Clima
+  Brasil — Open-Meteo (Gold)"** sobre as tabelas Gold. Nenhum deles faz parte dos
+  critérios obrigatórios do FT03.
 
 > O pipeline meteorológico não popula as tabelas de marketing; o Genie é uma frente
 > independente e opcional, com dataset sintético calibrado enquanto o dataset original
@@ -48,12 +51,14 @@ repositório e as evidências, conforme a transcrição e o deck oficiais do des
 
 - Calibração do Genie Agent de Marketing e Trusted Asset SQL (dataset sintético
   calibrado; migração para o dataset original do exercício é opcional).
-- Dashboard AI/BI.
+- Genie "Clima Brasil — Open-Meteo" com metadados, regras, medidas e Trusted Asset
+  sobre a Gold do pipeline.
+- Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)" criado via Lakeview API.
 
 **Fora do escopo**
 
-- Dashboard AI/BI (item opcional do desafio, não obrigatório).
-- Popular ou alterar as tabelas de marketing em `workspace.subscription_demo`.
+- Carregar o dataset original do exercício complementar Marketing Agent (o extra usa
+  dataset sintético calibrado).
 - Histórico climático de longo prazo via `archive-api` (extensão futura).
 
 ## 4. Requisitos funcionais

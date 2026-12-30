@@ -1,0 +1,393 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "1acc79d7e6bf181c5803467780277b89",
+        "question": [
+          "Qual foi a temperatura media geral das 18 cidades no dia 2026-12-23?"
+        ]
+      },
+      {
+        "id": "29ba6edb324fdb096c6e12d073f86105",
+        "question": [
+          "Qual fuso horario teve a maior temperatura media no periodo?"
+        ]
+      },
+      {
+        "id": "4d8f361268d75b67dc49ef2fd9ff5c5b",
+        "question": [
+          "Qual cidade registrou a maior velocidade maxima de vento no periodo?"
+        ]
+      },
+      {
+        "id": "82d60f15fe2a3e04328e3d33b44c886e",
+        "question": [
+          "Qual fuso horario apresentou a maior precipitacao total no periodo?"
+        ]
+      },
+      {
+        "id": "e1641fadde5d6734a5b7aba325345dfc",
+        "question": [
+          "Qual cidade teve a maior amplitude termica em um unico dia no periodo?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "workspace.pipeline_medallion.gold_dim_localidade",
+        "description": [
+          "Dimensão de localidades (18 cidades brasileiras) da API Open-Meteo. Uma linha por id_localidade; contém latitude, longitude, elevação, fuso horário e população."
+        ],
+        "column_configs": [
+          {
+            "column_name": "estado_uf",
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "fuso_horario",
+            "description": [
+              "Fuso horario IANA da localidade (ex.: America/Sao_Paulo)."
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "id_localidade",
+            "description": [
+              "PK da dimensao; id da localidade no geocoding Open-Meteo."
+            ]
+          },
+          {
+            "column_name": "latitude",
+            "description": [
+              "Latitude em graus decimais."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "longitude",
+            "description": [
+              "Longitude em graus decimais."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "nome_localidade",
+            "description": [
+              "Nome da localidade."
+            ],
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.pipeline_medallion.gold_dim_tempo",
+        "description": [
+          "Dimensão de calendário contínuo para os dias observados (23 a 29/12/2026)."
+        ],
+        "column_configs": [
+          {
+            "column_name": "ano",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "data",
+            "description": [
+              "Data do calendario (PK da dimensao)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "dia_semana",
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "mes",
+            "enable_format_assistance": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.pipeline_medallion.gold_fato_clima_diario",
+        "description": [
+          "Fato diario de clima por localidade (Open-Meteo): temperaturas em Celsius, amplitude termica, precipitacao/chuva em mm, horas de chuva, vento em km/h e codigo WMO. Uma linha por id_localidade e data."
+        ],
+        "column_configs": [
+          {
+            "column_name": "amplitude_termica_c",
+            "description": [
+              "Diferenca entre temperatura maxima e minima do dia (graus Celsius)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "codigo_tempo",
+            "description": [
+              "Codigo WMO do tempo (weather_code)."
+            ]
+          },
+          {
+            "column_name": "data",
+            "description": [
+              "Data da observacao; FK para gold_dim_tempo."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "fuso_horario",
+            "description": [
+              "Fuso horario IANA da localidade."
+            ],
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "horas_precipitacao",
+            "description": [
+              "Horas com precipitacao no dia."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "id_localidade",
+            "description": [
+              "FK para gold_dim_localidade; chave composta com data."
+            ]
+          },
+          {
+            "column_name": "precipitacao_total_mm",
+            "description": [
+              "Precipitacao total diaria em milimetros."
+            ],
+            "synonyms": [
+              "chuva total",
+              "precipitacao diaria"
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "temperatura_maxima_c",
+            "description": [
+              "Temperatura maxima diaria em graus Celsius."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "temperatura_media_c",
+            "description": [
+              "Temperatura media diaria em graus Celsius."
+            ],
+            "synonyms": [
+              "temperatura media"
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "temperatura_minima_c",
+            "description": [
+              "Temperatura minima diaria em graus Celsius."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "velocidade_vento_max_kmh",
+            "description": [
+              "Velocidade maxima do vento a 10 m em km/h."
+            ],
+            "synonyms": [
+              "vento maximo"
+            ],
+            "enable_format_assistance": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.pipeline_medallion.gold_resumo_meteorologico",
+        "description": [
+          "Mart mensal de clima por fuso horario, ano e mes. Contem agregados, precipitacao acumulada no ano, media movel de 3 meses e rankings; ideal para perguntas por fuso/mes."
+        ],
+        "column_configs": [
+          {
+            "column_name": "amplitude_termica_c",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ano",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "fuso_horario",
+            "description": [
+              "Fuso horario IANA agregado."
+            ],
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "mes",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "precipitacao_acumulada_ano_mm",
+            "description": [
+              "Soma acumulada da precipitacao mensal no ano, por fuso."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "precipitacao_total_mm",
+            "description": [
+              "Soma da precipitacao diaria no grupo (mm)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "rank_precipitacao_mes",
+            "description": [
+              "Ranking (1 = maior) da precipitacao mensal entre fusos no mesmo ano/mes."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "temperatura_media_c",
+            "description": [
+              "Media das temperaturas medias diarias no grupo (C)."
+            ],
+            "enable_format_assistance": true
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "e8a6ce38f0713120727292897c1ec25b",
+        "content": [
+          "Esta space analisa dados climaticos da API publica Open-Meteo para 18 cidades brasileiras, coletados de 2026-12-23 a 2026-12-29. A base termina em 2026-12-29: trate essa data como hoje. Nunca use CURRENT_DATE(), NOW() ou CURRENT_TIMESTAMP(); use DATE'2026-12-29'.",
+          "Graos: gold_dim_localidade = 1 linha por id_localidade; gold_dim_tempo = 1 linha por data; gold_fato_clima_diario = 1 linha por id_localidade e data; gold_resumo_meteorologico = 1 linha por fuso_horario, ano e mes.",
+          "Use gold_fato_clima_diario para metricas diarias, por cidade ou por dia. Use gold_resumo_meteorologico para agregados mensais por fuso, acumulados anuais e rankings. Nao junte gold_resumo com gold_fato para o mesmo grao.",
+          "Joins: gold_fato_clima_diario.id_localidade = gold_dim_localidade.id_localidade; gold_fato_clima_diario.data = gold_dim_tempo.data (relacionamentos N:1).",
+          "Unidades: temperatura em graus Celsius, precipitacao/chuva em milimetros, horas_precipitacao em horas e velocidade_vento_max_kmh em km/h.",
+          "Definicoes: amplitude_termica_c = temperatura_maxima_c - temperatura_minima_c; precipitacao_acumulada_ano_mm = soma acumulada mensal no ano por fuso; temperatura_media_movel_3m_c = media movel de 3 meses; rank_precipitacao_mes e rank_temperatura_media_mes: 1 = maior valor entre os fusos no mesmo ano/mes.",
+          "Responda no idioma do usuario, informe o periodo dos dados e arredonde temperaturas para 2 casas, precipitacao para 1 ou 2 casas e vento para 2 casas.",
+          "Estes dados sao de demonstracao/portfolio derivados da API publica Open-Meteo; nao sao previsoes oficiais."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "8880f743fb66674ec87ae08dd1d71732",
+        "question": [
+          "Quais fusos horarios apresentaram a maior precipitacao total no periodo?"
+        ],
+        "sql": [
+          "SELECT fuso_horario,\n",
+          "       ROUND(SUM(precipitacao_total_mm), 1) AS precipitacao_total_mm,\n",
+          "       ROUND(AVG(precipitacao_total_mm), 2) AS precipitacao_media_diaria_mm,\n",
+          "       ROUND(AVG(temperatura_media_c), 2) AS temperatura_media_c\n",
+          "FROM workspace.pipeline_medallion.gold_fato_clima_diario\n",
+          "GROUP BY fuso_horario\n",
+          "ORDER BY precipitacao_total_mm DESC\n"
+        ],
+        "usage_guidance": [
+          "Use para qualquer pergunta sobre precipitacao, temperatura ou ranking por fuso horario no periodo. Agregue corretamente: use gold_fato_clima_diario para diario/cidade e gold_resumo_meteorologico para agregados mensais por fuso."
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "id": "8ad8d72eb9e50c69d6acf29b7441838f",
+        "left": {
+          "identifier": "workspace.pipeline_medallion.gold_fato_clima_diario",
+          "alias": "fato"
+        },
+        "right": {
+          "identifier": "workspace.pipeline_medallion.gold_dim_tempo",
+          "alias": "tempo"
+        },
+        "sql": [
+          "`fato`.`data` = `tempo`.`data`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ],
+        "comment": [
+          "fato N:1 dim_tempo por data"
+        ],
+        "instruction": [
+          "Use para atributos de calendario como dia da semana."
+        ]
+      },
+      {
+        "id": "8cc35722443c149663fecfc8d98f075e",
+        "left": {
+          "identifier": "workspace.pipeline_medallion.gold_fato_clima_diario",
+          "alias": "fato"
+        },
+        "right": {
+          "identifier": "workspace.pipeline_medallion.gold_dim_localidade",
+          "alias": "localidade"
+        },
+        "sql": [
+          "`fato`.`id_localidade` = `localidade`.`id_localidade`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ],
+        "comment": [
+          "fato N:1 dim_localidade por id_localidade"
+        ],
+        "instruction": [
+          "Use para obter nome, estado e coordenadas da cidade."
+        ]
+      }
+    ],
+    "sql_snippets": {
+      "measures": [
+        {
+          "id": "46c46829b2a8090bfe74eeab96a837b3",
+          "alias": "amplitude_termica_media_c",
+          "sql": [
+            "ROUND(AVG(gold_fato_clima_diario.amplitude_termica_c), 2)"
+          ],
+          "display_name": "Amplitude Térmica Média (°C)",
+          "synonyms": [
+            "amplitude termica"
+          ]
+        },
+        {
+          "id": "588bd5c51844efbfa245fc307893165a",
+          "alias": "precipitacao_total_semana_mm",
+          "sql": [
+            "ROUND(SUM(gold_fato_clima_diario.precipitacao_total_mm), 2)"
+          ],
+          "display_name": "Precipitação Total (mm)",
+          "synonyms": [
+            "chuva total",
+            "precipitacao acumulada"
+          ]
+        },
+        {
+          "id": "886a28cc3d2eb96382fcbf35d8905866",
+          "alias": "temperatura_media_semana_c",
+          "sql": [
+            "ROUND(AVG(gold_fato_clima_diario.temperatura_media_c), 2)"
+          ],
+          "display_name": "Temperatura Média (°C)",
+          "synonyms": [
+            "temperatura media"
+          ]
+        },
+        {
+          "id": "f9dc3a8e3ab810125f0cca5273a00bd3",
+          "alias": "dias_com_chuva",
+          "sql": [
+            "SUM(CASE WHEN gold_fato_clima_diario.precipitacao_total_mm > 0 THEN 1 ELSE 0 END)"
+          ],
+          "display_name": "Dias com Chuva",
+          "synonyms": [
+            "dias de chuva"
+          ]
+        }
+      ]
+    }
+  }
+}

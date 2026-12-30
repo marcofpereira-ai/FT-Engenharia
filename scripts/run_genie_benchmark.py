@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -112,9 +113,17 @@ def ask(host: str, headers: dict[str, str], space_id: str, question: str) -> dic
 
 def main() -> None:
     load_dotenv_if_present()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--space-id", default=os.getenv("GENIE_SPACE_ID", ""))
     parser.add_argument("--output", default="docs/evidence/genie_benchmark_results.json")
+    parser.add_argument(
+        "--questions-file",
+        default="",
+        help="JSON com lista de perguntas; vazio usa as 5 perguntas do Marketing Genie.",
+    )
     args = parser.parse_args()
     if not args.space_id:
         raise SystemExit("Informe --space-id ou GENIE_SPACE_ID no .env")
@@ -123,12 +132,15 @@ def main() -> None:
     if not host or not token:
         raise SystemExit("DATABRICKS_HOST e DATABRICKS_TOKEN sao obrigatorios")
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    questions = QUESTIONS
+    if args.questions_file:
+        questions = json.loads(Path(args.questions_file).read_text(encoding="utf-8"))
 
     results: dict[str, dict] = {}
     with ThreadPoolExecutor(max_workers=5) as executor:
         futures = {
             executor.submit(ask, host, headers, args.space_id, question): index
-            for index, question in enumerate(QUESTIONS, 1)
+            for index, question in enumerate(questions, 1)
         }
         for future in as_completed(futures):
             index = futures[future]
@@ -138,7 +150,7 @@ def main() -> None:
             print((result.get("answer_text") or result.get("error", ""))[:900])
             print("-" * 80)
 
-    ordered = {f"q{index}": results[f"q{index}"] for index in range(1, 6)}
+    ordered = {f"q{index}": results[f"q{index}"] for index in range(1, len(questions) + 1)}
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(ordered, ensure_ascii=False, indent=2), encoding="utf-8")

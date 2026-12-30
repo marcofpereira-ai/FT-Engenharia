@@ -140,6 +140,57 @@ os gabaritos do exercício (não é o dado oficial do curso).
 > dataset sintético pelo ambiente/dataset original (ou mantenha a transparência de que
 > se trata de uma demonstração calibrada).
 
+## Extra opcional — Genie climático e AI/BI Dashboard (dados Open-Meteo)
+
+Estes extras foram implementados com os dados reais da API Open-Meteo já carregados nas
+tabelas Gold do pipeline. A transcrição oficial trata o dashboard AI/BI como opcional
+e Genie/agentes como trabalho futuro fora do FT03, portanto **não são requisitos
+obrigatórios**.
+
+### Genie "Clima Brasil — Open-Meteo"
+
+- **Space ID:** `01f204922fb81dabbe2b268a0f07f171`
+- **Tabelas:** `gold_fato_clima_diario`, `gold_resumo_meteorologico`,
+  `gold_dim_localidade`, `gold_dim_tempo` (`workspace.pipeline_medallion`).
+- **Configuração aplicada:** descrições/sinônimos de colunas, joins documentados,
+  instruções gerais (período fixo até `2026-12-29`, proibição de `CURRENT_DATE`/`NOW`),
+  4 medidas SQL, SQL de exemplo/Trusted Asset e perguntas de amostra.
+- **Benchmark:** 5 perguntas executadas em **conversas novas** via API, todas
+  `COMPLETED`, com valores conferidos por SQL na Gold:
+
+| # | Pergunta | Resultado |
+|---|---|---|
+| 1 | Fuso com maior precipitação total | America/Sao_Paulo — **118,5 mm** |
+| 2 | Fuso com maior temperatura média | America/Cuiaba — **30,73 °C** |
+| 3 | Maior amplitude térmica em um único dia | São Paulo — **14,5 °C** em 2026-12-24 |
+| 4 | Temperatura média geral em 2026-12-23 | **28,34 °C** |
+| 5 | Maior velocidade máxima de vento | Aeroporto de Fernando de Noronha — **32,5 km/h** em 2026-12-23 |
+
+**Evidências:** [`climate_genie_space_config.json`](climate_genie_space_config.json),
+[`climate_genie_space_created.json`](climate_genie_space_created.json),
+[`climate_genie_questions.json`](climate_genie_questions.json),
+[`climate_genie_benchmark_results.json`](climate_genie_benchmark_results.json) e
+[`climate_genie_validation.json`](climate_genie_validation.json).
+
+### Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)"
+
+- **Dashboard ID:** `01f204925e351cc4a89c7cb1c47bc8e5`
+- **Caminho no workspace:**
+  `/Users/marcofpereira@msn.com/Clima Brasil — Open-Meteo (Gold).lvdash.json`
+- **Criação:** Lakeview API (`POST /api/2.0/lakeview/dashboards`, HTTP 200), warehouse
+  `5501c13ea10c94cd`.
+- **Verificação:** `GET` confirma `lifecycle_state = ACTIVE`, 1 página, 4 datasets
+  (`kpis`, `precipitacao_por_fuso`, `temperatura_diaria`, `ranking_fusos`) e 8 widgets
+  (cabeçalho, 3 contadores, barras, linha, tabela de ranking e rodapé).
+- **Publicação:** a rota `POST /api/2.0/lakeview/dashboards/{id}/publish` retorna
+  `404 ENDPOINT_NOT_FOUND` neste workspace; não há etapa separada de publicação via
+  API. O dashboard está criado e ativo no workspace.
+
+**Evidências:** [`climate_dashboard.json`](climate_dashboard.json) (definição
+serializada), [`climate_dashboard_created.json`](climate_dashboard_created.json)
+(resposta da criação) e [`climate_dashboard_get.json`](climate_dashboard_get.json)
+(consulta que confirma `ACTIVE`).
+
 ## Prontidão para o dataset original do exercício complementar (extra)
 
 - **Validação automática do Genie:** `python scripts/validate_genie_benchmark.py`

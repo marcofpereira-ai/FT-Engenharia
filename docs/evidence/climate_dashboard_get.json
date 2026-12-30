@@ -1,0 +1,429 @@
+{
+  "dashboard_id": "01f204925e351cc4a89c7cb1c47bc8e5",
+  "display_name": "Clima Brasil — Open-Meteo (Gold)",
+  "path": "/Users/marcofpereira@msn.com/Clima Brasil — Open-Meteo (Gold).lvdash.json",
+  "warehouse_id": "5501c13ea10c94cd",
+  "lifecycle_state": "ACTIVE",
+  "create_time": "2026-12-30T20:48:29.476Z",
+  "update_time": "2026-12-30T20:48:29.577Z",
+  "pages": 1,
+  "datasets": 4,
+  "widgets": 8,
+  "dataset_names": [
+    "kpis",
+    "precipitacao_por_fuso",
+    "temperatura_diaria",
+    "ranking_fusos"
+  ],
+  "serialized_dashboard": {
+    "datasets": [
+      {
+        "name": "kpis",
+        "displayName": "KPIs da semana",
+        "queryLines": [
+          "SELECT COUNT(DISTINCT id_localidade) AS localidades,\n",
+          "       COUNT(*) AS registros_diarios,\n",
+          "       ROUND(AVG(temperatura_media_c), 2) AS temperatura_media_c,\n",
+          "       ROUND(SUM(precipitacao_total_mm), 1) AS precipitacao_total_mm\n",
+          "FROM workspace.pipeline_medallion.gold_fato_clima_diario\n"
+        ]
+      },
+      {
+        "name": "precipitacao_por_fuso",
+        "displayName": "Precipitacao por fuso",
+        "queryLines": [
+          "SELECT fuso_horario,\n",
+          "       ROUND(SUM(precipitacao_total_mm), 1) AS precipitacao_total_mm\n",
+          "FROM workspace.pipeline_medallion.gold_fato_clima_diario\n",
+          "GROUP BY fuso_horario\n",
+          "ORDER BY precipitacao_total_mm DESC\n"
+        ]
+      },
+      {
+        "name": "temperatura_diaria",
+        "displayName": "Temperatura media diaria",
+        "queryLines": [
+          "SELECT data,\n",
+          "       ROUND(AVG(temperatura_media_c), 2) AS temperatura_media_c\n",
+          "FROM workspace.pipeline_medallion.gold_fato_clima_diario\n",
+          "GROUP BY data\n",
+          "ORDER BY data\n"
+        ]
+      },
+      {
+        "name": "ranking_fusos",
+        "displayName": "Ranking mensal por fuso",
+        "queryLines": [
+          "SELECT fuso_horario, ano, mes, total_registros, qtd_localidades,\n",
+          "       ROUND(temperatura_media_c, 1) AS temperatura_media_c,\n",
+          "       ROUND(amplitude_termica_c, 1) AS amplitude_termica_c,\n",
+          "       ROUND(precipitacao_total_mm, 1) AS precipitacao_total_mm,\n",
+          "       rank_precipitacao_mes\n",
+          "FROM workspace.pipeline_medallion.gold_resumo_meteorologico\n",
+          "ORDER BY precipitacao_total_mm DESC\n"
+        ]
+      }
+    ],
+    "pages": [
+      {
+        "name": "clima_brasil",
+        "displayName": "Clima Brasil — Open-Meteo",
+        "layout": [
+          {
+            "widget": {
+              "name": "hdr",
+              "multilineTextboxSpec": {
+                "lines": [
+                  "# Clima Brasil — Open-Meteo\n",
+                  "\n",
+                  "Gold do pipeline medalhão • 18 cidades • período 2026-12-23 a 2026-12-29 • dados da API pública Open-Meteo"
+                ]
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 1
+            }
+          },
+          {
+            "widget": {
+              "name": "counter_localidades",
+              "queries": [
+                {
+                  "name": "main_query",
+                  "query": {
+                    "datasetName": "kpis",
+                    "fields": [
+                      {
+                        "name": "localidades",
+                        "expression": "`localidades`"
+                      }
+                    ],
+                    "disaggregated": true
+                  }
+                }
+              ],
+              "spec": {
+                "version": 2,
+                "widgetType": "counter",
+                "encodings": {
+                  "value": {
+                    "fieldName": "localidades",
+                    "displayName": "Localidades"
+                  }
+                },
+                "frame": {
+                  "title": "Localidades",
+                  "showTitle": true
+                }
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 1,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "widget": {
+              "name": "counter_registros",
+              "queries": [
+                {
+                  "name": "main_query",
+                  "query": {
+                    "datasetName": "kpis",
+                    "fields": [
+                      {
+                        "name": "registros_diarios",
+                        "expression": "`registros_diarios`"
+                      }
+                    ],
+                    "disaggregated": true
+                  }
+                }
+              ],
+              "spec": {
+                "version": 2,
+                "widgetType": "counter",
+                "encodings": {
+                  "value": {
+                    "fieldName": "registros_diarios",
+                    "displayName": "Registros diários"
+                  }
+                },
+                "frame": {
+                  "title": "Registros diários",
+                  "showTitle": true
+                }
+              }
+            },
+            "position": {
+              "x": 2,
+              "y": 1,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "widget": {
+              "name": "counter_temperatura",
+              "queries": [
+                {
+                  "name": "main_query",
+                  "query": {
+                    "datasetName": "kpis",
+                    "fields": [
+                      {
+                        "name": "temperatura_media_c",
+                        "expression": "`temperatura_media_c`"
+                      }
+                    ],
+                    "disaggregated": true
+                  }
+                }
+              ],
+              "spec": {
+                "version": 2,
+                "widgetType": "counter",
+                "encodings": {
+                  "value": {
+                    "fieldName": "temperatura_media_c",
+                    "displayName": "Temperatura média (°C)"
+                  }
+                },
+                "frame": {
+                  "title": "Temperatura média (°C)",
+                  "showTitle": true
+                }
+              }
+            },
+            "position": {
+              "x": 4,
+              "y": 1,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "widget": {
+              "name": "bar_precipitacao",
+              "queries": [
+                {
+                  "name": "main_query",
+                  "query": {
+                    "datasetName": "precipitacao_por_fuso",
+                    "fields": [
+                      {
+                        "name": "fuso_horario",
+                        "expression": "`fuso_horario`"
+                      },
+                      {
+                        "name": "precipitacao_total_mm",
+                        "expression": "`precipitacao_total_mm`"
+                      }
+                    ],
+                    "disaggregated": true
+                  }
+                }
+              ],
+              "spec": {
+                "version": 3,
+                "widgetType": "bar",
+                "encodings": {
+                  "x": {
+                    "fieldName": "precipitacao_total_mm",
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "displayName": "Precipitação total (mm)"
+                  },
+                  "y": {
+                    "fieldName": "fuso_horario",
+                    "scale": {
+                      "type": "categorical"
+                    },
+                    "displayName": "Fuso horário"
+                  }
+                },
+                "frame": {
+                  "title": "Precipitação total por fuso (mm)",
+                  "showTitle": true
+                }
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 3,
+              "width": 3,
+              "height": 5
+            }
+          },
+          {
+            "widget": {
+              "name": "line_temperatura",
+              "queries": [
+                {
+                  "name": "main_query",
+                  "query": {
+                    "datasetName": "temperatura_diaria",
+                    "fields": [
+                      {
+                        "name": "data",
+                        "expression": "`data`"
+                      },
+                      {
+                        "name": "temperatura_media_c",
+                        "expression": "`temperatura_media_c`"
+                      }
+                    ],
+                    "disaggregated": true
+                  }
+                }
+              ],
+              "spec": {
+                "version": 3,
+                "widgetType": "line",
+                "encodings": {
+                  "x": {
+                    "fieldName": "data",
+                    "scale": {
+                      "type": "temporal"
+                    },
+                    "displayName": "Data"
+                  },
+                  "y": {
+                    "fieldName": "temperatura_media_c",
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "displayName": "Temperatura média (°C)"
+                  }
+                },
+                "frame": {
+                  "title": "Temperatura média diária (°C)",
+                  "showTitle": true
+                }
+              }
+            },
+            "position": {
+              "x": 3,
+              "y": 3,
+              "width": 3,
+              "height": 5
+            }
+          },
+          {
+            "widget": {
+              "name": "table_ranking",
+              "queries": [
+                {
+                  "name": "main_query",
+                  "query": {
+                    "datasetName": "ranking_fusos",
+                    "fields": [
+                      {
+                        "name": "fuso_horario",
+                        "expression": "`fuso_horario`"
+                      },
+                      {
+                        "name": "ano",
+                        "expression": "`ano`"
+                      },
+                      {
+                        "name": "mes",
+                        "expression": "`mes`"
+                      },
+                      {
+                        "name": "qtd_localidades",
+                        "expression": "`qtd_localidades`"
+                      },
+                      {
+                        "name": "temperatura_media_c",
+                        "expression": "`temperatura_media_c`"
+                      },
+                      {
+                        "name": "precipitacao_total_mm",
+                        "expression": "`precipitacao_total_mm`"
+                      },
+                      {
+                        "name": "rank_precipitacao_mes",
+                        "expression": "`rank_precipitacao_mes`"
+                      }
+                    ],
+                    "disaggregated": true
+                  }
+                }
+              ],
+              "spec": {
+                "version": 2,
+                "widgetType": "table",
+                "encodings": {
+                  "columns": [
+                    {
+                      "fieldName": "fuso_horario",
+                      "displayName": "Fuso horário"
+                    },
+                    {
+                      "fieldName": "ano",
+                      "displayName": "Ano"
+                    },
+                    {
+                      "fieldName": "mes",
+                      "displayName": "Mês"
+                    },
+                    {
+                      "fieldName": "qtd_localidades",
+                      "displayName": "Localidades"
+                    },
+                    {
+                      "fieldName": "temperatura_media_c",
+                      "displayName": "Temp. média (°C)"
+                    },
+                    {
+                      "fieldName": "precipitacao_total_mm",
+                      "displayName": "Precipitação (mm)"
+                    },
+                    {
+                      "fieldName": "rank_precipitacao_mes",
+                      "displayName": "Rank precipitação"
+                    }
+                  ]
+                },
+                "frame": {
+                  "title": "Ranking mensal por fuso (gold_resumo_meteorologico)",
+                  "showTitle": true
+                }
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 8,
+              "width": 6,
+              "height": 6
+            }
+          },
+          {
+            "widget": {
+              "name": "footer",
+              "multilineTextboxSpec": {
+                "lines": [
+                  "Fonte: Open-Meteo (geocoding + forecast diário) • Tabelas: workspace.pipeline_medallion.gold_* • Pipeline e evidências: repositório FT-Engenharia."
+                ]
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 14,
+              "width": 6,
+              "height": 1
+            }
+          }
+        ],
+        "pageType": "PAGE_TYPE_CANVAS"
+      }
+    ]
+  }
+}

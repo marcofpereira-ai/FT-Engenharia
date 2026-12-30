@@ -436,7 +436,63 @@ Os gabaritos completos (12 campanhas) estão na seção 7 de
 
 ---
 
-## 6. Decisões de arquitetura
+## 6. Extras opcionais com dados da API — Genie climático e AI/BI Dashboard
+
+Esses extras foram sugeridos na conversa `.document/repositório GitHub.txt` e
+implementados sobre as tabelas Gold do Open-Meteo. A transcrição oficial trata o
+dashboard AI/BI como opcional e Genie/agentes como trabalho futuro fora do escopo;
+portanto **não são entregáveis obrigatórios do FT03**.
+
+### 6.1 Genie "Clima Brasil — Open-Meteo"
+
+- **Space ID:** `01f204922fb81dabbe2b268a0f07f171`.
+- **Tabelas:** `gold_fato_clima_diario`, `gold_resumo_meteorologico`,
+  `gold_dim_localidade` e `gold_dim_tempo` (`workspace.pipeline_medallion`).
+- **Configuração aplicada:** descrições e sinônimos de colunas, joins documentados,
+  instruções gerais (período fixo até `2026-12-29`, proibição de `CURRENT_DATE`/`NOW`),
+  4 medidas SQL, SQL de exemplo/Trusted Asset e perguntas de amostra.
+- **Benchmark (conversas novas via API, valores conferidos por SQL na Gold):**
+  America/Sao_Paulo com maior precipitação (118,5 mm); America/Cuiaba com maior
+  temperatura média (30,73 °C); São Paulo com amplitude de 14,5 °C em 2026-12-24;
+  temperatura média geral de 28,34 °C em 2026-12-23; Fernando de Noronha com vento
+  máximo de 32,5 km/h em 2026-12-23.
+
+Para reexecutar:
+
+```bash
+python scripts/run_genie_benchmark.py --space-id 01f204922fb81dabbe2b268a0f07f171 \
+  --questions-file docs/evidence/climate_genie_questions.json \
+  --output docs/evidence/climate_genie_benchmark_results.json
+```
+
+**Evidências:** [`climate_genie_space_config.json`](evidence/climate_genie_space_config.json),
+[`climate_genie_space_created.json`](evidence/climate_genie_space_created.json),
+[`climate_genie_questions.json`](evidence/climate_genie_questions.json),
+[`climate_genie_benchmark_results.json`](evidence/climate_genie_benchmark_results.json) e
+[`climate_genie_validation.json`](evidence/climate_genie_validation.json).
+
+### 6.2 Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)"
+
+- **Dashboard ID:** `01f204925e351cc4a89c7cb1c47bc8e5`.
+- **Caminho no workspace:**
+  `/Users/marcofpereira@msn.com/Clima Brasil — Open-Meteo (Gold).lvdash.json`.
+- **Criação:** Lakeview API (`POST /api/2.0/lakeview/dashboards`, HTTP 200), com
+  warehouse `5501c13ea10c94cd`.
+- **Conteúdo:** 4 datasets (`kpis`, `precipitacao_por_fuso`, `temperatura_diaria`,
+  `ranking_fusos`) e 8 widgets — cabeçalho, 3 contadores, barras de precipitação por
+  fuso, linha de temperatura média diária, tabela de ranking mensal e rodapé.
+- **Verificação:** `GET` confirma `lifecycle_state = ACTIVE`, 1 página, 4 datasets e
+  8 widgets. A rota `POST /api/2.0/lakeview/dashboards/{id}/publish` retorna
+  `404 ENDPOINT_NOT_FOUND` neste workspace; não há etapa separada de publicação via
+  API e o dashboard permanece criado/ativo no workspace.
+
+**Evidências:** [`climate_dashboard.json`](evidence/climate_dashboard.json),
+[`climate_dashboard_created.json`](evidence/climate_dashboard_created.json) e
+[`climate_dashboard_get.json`](evidence/climate_dashboard_get.json).
+
+---
+
+## 7. Decisões de arquitetura
 
 - **Ingestão como primeira tarefa do Workflow:** notebook Python parametrizado grava
   direto no Volume; o push externo via GitHub Actions/Files API fica como fallback para
@@ -470,7 +526,7 @@ Os gabaritos completos (12 campanhas) estão na seção 7 de
 
 ---
 
-## 7. Licença e entregáveis
+## 8. Licença e entregáveis
 
 Projeto desenvolvido para a avaliação prática de Engenharia de Dados e IA no
 Databricks (Fast Track 03). Entregáveis: repositório GitHub limpo e sem credenciais,
@@ -480,7 +536,7 @@ o Job no seu workspace Databricks.
 
 ---
 
-## 8. Matriz de aderência ao desafio
+## 9. Matriz de aderência ao desafio
 
 | Item do desafio | Onde está | Status |
 |---|---|---|
@@ -493,3 +549,5 @@ o Job no seu workspace Databricks.
 | Workflow multi-tarefa e notebooks parametrizados | Job Ingestão → Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
 | README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
 | **[Extra opcional] Agente Genie Marketing Performance** | Prompts + Trusted Asset SQL + Space configurado | Configurado e benchmark 5/5 validado com dataset sintético calibrado; não exigido pelo FT03 oficial |
+| **[Extra opcional] Genie climático (dados da API)** | Space `Clima Brasil — Open-Meteo` sobre as tabelas Gold | Configurado; benchmark 5/5 em conversas novas, valores conferidos por SQL |
+| **[Extra opcional] Dashboard AI/BI (dados da API)** | Lakeview API sobre as tabelas Gold | Criado e `ACTIVE` (4 datasets, 8 widgets); rota de publish indisponível (`404`) neste workspace |

@@ -419,3 +419,23 @@ Colunas: `id_localidade` (FK `gold_dim_localidade`), `data` (FK `gold_dim_tempo`
 - **Limitações conhecidas:** Free Edition restringe rede/compute; Open-Meteo
   possui limites de uso e janela do forecast; `COMMENT ON TABLE` exige Unity Catalog
   (em execução local o script usa fallback quando possível).
+
+---
+
+## 11. Extras opcionais com dados da API (não exigidos pelo FT03)
+
+- **Genie "Clima Brasil — Open-Meteo"** (Space ID
+  `01f204922fb81dabbe2b268a0f07f171`): consome as quatro tabelas Gold
+  (`gold_dim_localidade`, `gold_dim_tempo`, `gold_fato_clima_diario`,
+  `gold_resumo_meteorologico`), com descrições/sinônimos, joins, instruções de período
+  (`DATE'2026-12-29'`, sem `CURRENT_DATE`/`NOW`), medidas SQL e Trusted Asset. Benchmark
+  de 5 perguntas executado em conversas novas e conferido por SQL na Gold; evidências em
+  `docs/evidence/climate_genie_*`.
+- **Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)"** (ID
+  `01f204925e351cc4a89c7cb1c47bc8e5`): criado via Lakeview API sobre as tabelas Gold;
+  4 datasets e 8 widgets (3 contadores, barras, linha, tabela de ranking e textos).
+  `GET` confirma `lifecycle_state = ACTIVE`; a rota de publish retornou
+  `404 ENDPOINT_NOT_FOUND` neste workspace. Evidências em
+  `docs/evidence/climate_dashboard_*.json`.
+- Ambos foram sugeridos na conversa `.document/repositório GitHub.txt` e são extras
+  sobre os dados da API; não substituem os entregáveis oficiais do FT03.

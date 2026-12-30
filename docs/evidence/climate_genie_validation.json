@@ -1,0 +1,141 @@
+{
+  "q1_precipitacao_por_fuso": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "fuso_horario",
+      "precipitacao_total_mm"
+    ],
+    "rows": [
+      [
+        "America/Sao_Paulo",
+        "118.5"
+      ],
+      [
+        "America/Porto_Velho",
+        "112.3"
+      ],
+      [
+        "America/Manaus",
+        "87.8"
+      ],
+      [
+        "America/Campo_Grande",
+        "33.4"
+      ],
+      [
+        "America/Rio_Branco",
+        "31.0"
+      ]
+    ]
+  },
+  "q2_temperatura_media_por_fuso": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "fuso_horario",
+      "temperatura_media_c"
+    ],
+    "rows": [
+      [
+        "America/Cuiaba",
+        "30.73"
+      ],
+      [
+        "America/Boa_Vista",
+        "30.2"
+      ],
+      [
+        "America/Fortaleza",
+        "29.13"
+      ],
+      [
+        "America/Campo_Grande",
+        "28.64"
+      ],
+      [
+        "America/Recife",
+        "28.5"
+      ]
+    ]
+  },
+  "q3_amplitude_por_cidade": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "nome_localidade",
+      "data",
+      "amplitude_termica_c"
+    ],
+    "rows": [
+      [
+        "São Paulo",
+        "2026-12-24",
+        "14.5"
+      ],
+      [
+        "São Paulo",
+        "2026-12-25",
+        "13.9"
+      ],
+      [
+        "Belo Horizonte",
+        "2026-12-24",
+        "13.9"
+      ],
+      [
+        "Belo Horizonte",
+        "2026-12-27",
+        "13.8"
+      ],
+      [
+        "São Paulo",
+        "2026-12-23",
+        "13.6"
+      ]
+    ]
+  },
+  "q4_temperatura_media_20261223": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "temperatura_media_c"
+    ],
+    "rows": [
+      [
+        "28.34"
+      ]
+    ]
+  },
+  "q5_vento_por_cidade": {
+    "state": "SUCCEEDED",
+    "columns": [
+      "nome_localidade",
+      "data",
+      "velocidade_vento_max_kmh"
+    ],
+    "rows": [
+      [
+        "Aeroporto de Fernando de Noronha",
+        "2026-12-23",
+        "32.5"
+      ],
+      [
+        "Aeroporto de Fernando de Noronha",
+        "2026-12-27",
+        "31.5"
+      ],
+      [
+        "Aeroporto de Fernando de Noronha",
+        "2026-12-28",
+        "30.3"
+      ],
+      [
+        "Aeroporto de Fernando de Noronha",
+        "2026-12-29",
+        "29.9"
+      ],
+      [
+        "Aeroporto de Fernando de Noronha",
+        "2026-12-24",
+        "28.3"
+      ]
+    ]
+  }
+}
