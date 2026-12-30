@@ -12,10 +12,16 @@ camadas Bronze/Silver/Gold em Delta Lake e orquestração via **Databricks Workf
 Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 (prompts, medidas SQL, joins e Trusted Asset).
 
-**Status:** ✅ pipeline executado com sucesso no Databricks (`run 655257670586366`) · 🧪
+**Status:** ✅ pipeline executado com sucesso no Databricks (`run 654808806491368`, 4 tarefas) · 🧪
 CI e testes passando · ✅ Genie **Marketing Performance** configurado e **5/5 perguntas**
 do benchmark validadas (com dataset sintético de demonstração) · ⚠️ o dataset oficial
 do curso não está disponível neste workspace.
+
+> **Escopo e rastreabilidade:** as entregas obrigatórias do **FT03** são o pipeline
+> medalhão (Landing → Bronze → Silver → Gold), o Workflow encadeado, o repositório e as
+> evidências de execução, conforme a transcrição e o deck oficiais do desafio. O bloco
+> **Marketing Genie** é um extra implementado a partir dos materiais complementares,
+> sem substituir os requisitos oficiais do FT03.
 
 ---
 
@@ -28,12 +34,12 @@ do curso não está disponível neste workspace.
 | Silver | `silver_localidades`, `silver_clima_diario` | 18 / 126 |
 | Gold | `gold_dim_localidade`, `gold_dim_tempo`, `gold_fato_clima_diario`, `gold_resumo_meteorologico` | 18 / 7 / 126 / 12 |
 
-- **Job:** `FT03_Pipeline_Medallion_OpenMeteo` — `01_Bronze_Layer → 02_Silver_Layer → 03_Gold_Layer` **SUCCESS**.
-- **Run URL:** [job/1071736327139564/run/655257670586366](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/655257670586366)
+- **Job:** `FT03_Pipeline_Medallion_OpenMeteo` — `00_Landing_Ingestion → 01_Bronze_Layer → 02_Silver_Layer → 03_Gold_Layer` **SUCCESS**.
+- **Run URL:** [job/1071736327139564/run/654808806491368](https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/654808806491368)
 - **Evidências exportadas:** [`docs/evidence/README.md`](docs/evidence/README.md) (config do Job, run, saídas e comentários UC).
 - **Qualidade:** constraints `CHECK` ativas, unicidade de chaves confirmada, `OPTIMIZE`
-  executado, Time Travel validado (`VERSION AS OF 22` → 126 registros) e comentários em
-  8 tabelas / 21 colunas da Gold.
+  e `VACUUM ... RETAIN 168 HOURS` executados, Time Travel validado (`VERSION AS OF 22`
+  → 126 registros) e comentários em 8 tabelas / 21 colunas da Gold.
 
 ![Arquitetura do pipeline](docs/assets/architecture.svg)
 
@@ -168,26 +174,31 @@ e, opcionalmente, `DATABRICKS_JOB_ID`. Depois:
 python src/ingestao/00_landing_api_ingestion.py --run-id entrega-YYYYMMDD-01
 ```
 
-O script envia os arquivos brutos à Files API, grava o manifesto e dispara o Job com
-o mesmo `run_id`.
+No fluxo externo (GitHub Actions/local), o script envia os arquivos brutos à Files API,
+grava o manifesto e dispara o Job com o mesmo `run_id`. No fluxo oficial do Workflow,
+o mesmo arquivo roda como notebook parametrizado por widgets e grava direto no Volume.
 
 ### 4. Job no Databricks (serverless)
 
 | Tarefa | Notebook | Depende de | Parâmetros principais |
 |---|---|---|---|
-| `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | — | `run_id`, `modo_carga=incremental` |
+| `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `catalogo`, `schema`, `volume`, `cities`, `start_date`, `end_date`, `run_id` |
+| `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | `00_Landing_Ingestion` | `run_id`, `modo_carga=incremental` |
 | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | Bronze | `run_id`, `modo_carga=incremental` |
 | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | Silver | `executar_manutencao=true`, `executar_vacuum=false` |
 
 > Em workspaces Free Edition, o Job serverless deve usar `environment spec.client = "2"`.
 > Os notebooks são compatíveis com serverless (sem `spark._jvm` e sem `input_file_name`).
 
-### 5. Automação via GitHub Actions
+### 5. Automação via GitHub Actions (fallback externo opcional)
 
 Configure em **Settings → Secrets and variables → Actions**:
 `DATABRICKS_HOST`, `DATABRICKS_TOKEN` e `DATABRICKS_JOB_ID` (e, se quiser, as variables
 `DATABRICKS_CATALOG`, `DATABRICKS_SCHEMA`, `DATABRICKS_VOLUME`). O workflow
-`ingestao_api.yml` roda diariamente às 09:00 UTC e também por `workflow_dispatch`.
+`ingestao_api.yml` roda diariamente às 09:00 UTC e também por `workflow_dispatch`. A
+execução oficial de evidência usa a tarefa de ingestão dentro do Databricks Workflow;
+o GitHub Actions permanece como alternativa externa caso a saída de rede do ambiente
+seja restrita.
 
 > O passo a passo completo (SQL de validação, Time Travel, troubleshooting, criação do
 > Job, Genie e operação) está em [`docs/runbook.md`](docs/runbook.md).

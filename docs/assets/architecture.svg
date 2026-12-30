@@ -16,9 +16,9 @@
 <rect x="234" y="140" width="6" height="178" rx="3" fill="#7c3aed"/>
 <text x="250" y="166" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start" opacity="1">Ingestão Python</text>
 <text x="250" y="184" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#7c3aed" text-anchor="start" opacity="1">00_LANDING</text>
-<text x="250" y="203" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569" text-anchor="start" opacity="1">GitHub Actions / local</text>
-<text x="250" y="219" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569" text-anchor="start" opacity="1">retry • backoff • timeout</text>
-<text x="250" y="235" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569" text-anchor="start" opacity="1">manifesto SHA-256</text>
+<text x="250" y="203" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569" text-anchor="start" opacity="1">notebook Python no Job</text>
+<text x="250" y="219" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569" text-anchor="start" opacity="1">ou GitHub Actions (fallback)</text>
+<text x="250" y="235" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569" text-anchor="start" opacity="1">retry • backoff • manifesto</text>
 <line x1="420" y1="229.0" x2="431" y2="229.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="434" y="140" width="184" height="178" rx="16" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5" filter="url(#shadow)"/>
 <rect x="434" y="140" width="6" height="178" rx="3" fill="#d97706"/>
@@ -68,6 +68,6 @@
 <text x="58" y="460" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#cbd5e1" text-anchor="start" opacity="1">Constraints CHECK + unicidade de chaves   •   comentários de tabela/coluna   •   testes pytest/pyflakes + CI no GitHub Actions</text>
 <rect x="34" y="496" width="1372" height="108" rx="18" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5" filter="url(#shadow)"/>
 <text x="58" y="528" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="start" opacity="1">Execução validada no Databricks</text>
-<text x="58" y="556" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#334155" text-anchor="start" opacity="1">Job FT03_Pipeline_Medallion_OpenMeteo  •  Run 655257670586366  •  SUCCESS (Bronze → Silver → Gold)</text>
+<text x="58" y="556" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#334155" text-anchor="start" opacity="1">Job FT03_Pipeline_Medallion_OpenMeteo  •  Run 654808806491368  •  SUCCESS (Ingestão → Bronze → Silver → Gold)</text>
 <text x="58" y="580" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#334155" text-anchor="start" opacity="1">18 localidades  •  126 registros climáticos diários  •  12 grupos mensais por fuso  •  8 tabelas Delta no Unity Catalog</text>
 </svg>

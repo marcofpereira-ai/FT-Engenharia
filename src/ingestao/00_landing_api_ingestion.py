@@ -1,4 +1,13 @@
-#!/usr/bin/env python3
+# Databricks notebook source
+# MAGIC %md
+# MAGIC # 00 - Ingestão Landing Open-Meteo → Volume do Unity Catalog
+# MAGIC
+# MAGIC Notebook Python parametrizado por widgets (`catalogo`, `schema`, `volume`,
+# MAGIC `cities`, `start_date`, `end_date`, `run_id`). Também pode ser executado como
+# MAGIC script (GitHub Actions / local) para o fallback de ingestão externa.
+
+# COMMAND ----------
+
 """00 - Ingestao Landing da API Open-Meteo para o Volume do Unity Catalog.
 
 Fluxo:
@@ -6,10 +15,11 @@ Fluxo:
         -> arquivos JSON brutos (sem alterar o payload)
         -> Volume do Unity Catalog (ou diretorio local com --local-dir)
 
-A coleta roda fora do Databricks (GitHub Actions ou maquina local) porque o
-Free Edition restringe a saida de internet dos notebooks. O script envia os
-arquivos pela Files API e, opcionalmente, dispara o Databricks Job que executa
-Bronze -> Silver -> Gold.
+Modos de execucao:
+    - Notebook no Databricks (widgets): grava diretamente no Volume e e executado como
+      primeira tarefa do Workflow (Ingestao -> Bronze -> Silver -> Gold);
+    - Script externo (GitHub Actions ou maquina local): envia a Files API e,
+      opcionalmente, dispara o Job.
 
 Exemplo local (sem gravar no Databricks):
     python src/ingestao/00_landing_api_ingestion.py \
@@ -26,6 +36,7 @@ Exemplo gravando no Volume + disparando o Job:
 from __future__ import annotations
 
 import argparse
+import builtins
 import hashlib
 import json
 import logging
@@ -44,6 +55,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 LOGGER = logging.getLogger("landing_ingestion")
+DBUTILS = globals().get("dbutils") or getattr(builtins, "dbutils", None)
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
@@ -445,21 +457,63 @@ def validate_args(args: argparse.Namespace) -> tuple[str, str]:
     return args.start_date, args.end_date
 
 
+def parse_args_from_widgets() -> argparse.Namespace:
+    """Le os parametros de widgets quando o arquivo roda como notebook no Databricks."""
+    args = parse_args([])
+
+    def widget(name: str, default: str) -> str:
+        DBUTILS.widgets.text(name, str(default))
+        value = DBUTILS.widgets.get(name)
+        return value if value not in (None, "") else str(default)
+
+    args.catalog = widget("catalogo", args.catalog)
+    args.schema = widget("schema", args.schema)
+    args.volume = widget("volume", args.volume)
+    args.landing_prefix = widget("landing_prefix", args.landing_prefix)
+    args.cities = widget("cities", args.cities)
+    args.start_date = widget("start_date", args.start_date)
+    args.end_date = widget("end_date", args.end_date)
+    args.run_id = widget("run_id", args.run_id)
+    args.local_dir = None
+    args.databricks_job_id = ""
+    args.no_trigger = True
+    return args
+
+
+def write_volume_from_notebook(remote_path: str, content: bytes) -> str:
+    """Grava bytes no Volume UC de dentro do notebook, com fallbacks compativeis."""
+    try:
+        DBUTILS.fs.put(remote_path, content.decode("utf-8"), overwrite=True)
+        return remote_path
+    except Exception:
+        try:
+            DBUTILS.fs.put("dbfs:" + remote_path, content.decode("utf-8"), overwrite=True)
+            return remote_path
+        except Exception:
+            target = Path(remote_path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            return remote_path
+
+
 def main(argv: list[str] | None = None) -> int:
     configure_logging()
     load_dotenv_if_present()
-    args = parse_args(argv)
+    notebook_mode = DBUTILS is not None and argv is None
+    args = parse_args_from_widgets() if notebook_mode else parse_args(argv)
     start_date, end_date = validate_args(args)
 
     local_mode = bool(args.local_dir)
     host = os.getenv("DATABRICKS_HOST", "").strip()
     token = os.getenv("DATABRICKS_TOKEN", "").strip()
-    if not local_mode:
+    if not local_mode and not notebook_mode:
         if not host or not token:
             raise IngestionError(
                 "DATABRICKS_HOST e DATABRICKS_TOKEN sao obrigatorios fora do modo --local-dir. "
                 "Use --local-dir para uma execucao local sem upload."
             )
+        host = normalize_host(host)
+    elif host:
         host = normalize_host(host)
 
     extraction_ts = datetime.now(timezone.utc)
@@ -474,7 +528,7 @@ def main(argv: list[str] | None = None) -> int:
         start_date,
         end_date,
         len(args.cities),
-        "local" if local_mode else "databricks",
+        "local" if local_mode else ("databricks_notebook" if notebook_mode else "databricks_api"),
     )
 
     session = build_session(args.max_retries)
@@ -495,6 +549,13 @@ def main(argv: list[str] | None = None) -> int:
         if local_mode:
             assert local_base is not None
             entry["caminho_destino"] = write_local(local_base, relative_path, content)
+            entry["http_status"] = 200
+        elif notebook_mode:
+            remote_path = (
+                f"/Volumes/{args.catalog}/{args.schema}/{args.volume}/"
+                f"{args.landing_prefix}/{relative_path}"
+            )
+            entry["caminho_destino"] = write_volume_from_notebook(remote_path, content)
             entry["http_status"] = 200
         else:
             remote_path, status = upload_to_volume(
@@ -634,6 +695,10 @@ def main(argv: list[str] | None = None) -> int:
         LOGGER.info("Modo local: arquivos escritos em %s", local_base)
         return 0
 
+    if notebook_mode:
+        LOGGER.info("Modo notebook Databricks: arquivos gravados diretamente no Volume.")
+        return 0
+
     if args.no_trigger:
         LOGGER.info("--no-trigger informado; Job nao disparado.")
         return 0
@@ -654,9 +719,17 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" or DBUTILS is not None:
     try:
-        raise SystemExit(main())
+        _exit_code = main()
     except IngestionError as exc:
         LOGGER.error("%s", exc)
+        if DBUTILS is not None:
+            raise
         raise SystemExit(1)
+    if DBUTILS is not None:
+        if _exit_code != 0:
+            raise RuntimeError("Ingestao falhou; verifique os logs acima.")
+        print("Ingestao Landing concluida com sucesso.")
+    else:
+        raise SystemExit(_exit_code)

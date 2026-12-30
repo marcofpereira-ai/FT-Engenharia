@@ -41,7 +41,8 @@ entrega resolve dois desafios independentes e complementares:
 - Bronze fiel com metadados; Silver tratada com `MERGE` incremental; Gold analítica
   documentada e otimizada.
 - Job Databricks com tarefas encadeadas e notebooks parametrizados.
-- Workflow GitHub Actions para carga agendada/manual (contorno de rede do Free Edition).
+- Job Databricks com a ingestão como primeira tarefa (Ingestão → Bronze → Silver → Gold) e
+  GitHub Actions como fallback externo opcional de carga agendada/manual.
 - Calibração completa do Genie Agent de Marketing e Trusted Asset SQL.
 
 **Fora do escopo**
@@ -71,7 +72,7 @@ entrega resolve dois desafios independentes e complementares:
 | **RNF01** | Idempotência | Reprocessar a mesma janela/`run_id` não pode duplicar Bronze, Silver ou Gold. Bronze deduplica por arquivo; Silver faz `MERGE` por chave; Gold é recalculada por `CREATE OR REPLACE`. |
 | **RNF02** | Governança nativa | Todos os artefatos respeitam a hierarquia de três níveis do Unity Catalog; tabelas e colunas principais comentadas. |
 | **RNF03** | Segurança de segredos | Tokens somente em Secrets do GitHub ou variáveis de ambiente locais; `.env` fora do versionamento; nenhum token em logs/código. |
-| **RNF04** | Contorno de conectividade | Em ambiente com saída de rede restrita (Free Edition), a ingestão ocorre fora do Databricks via GitHub Actions/execução local e push pela Files API. |
+| **RNF04** | Conectividade e fallback | A ingestão é um notebook parametrizado e primeira tarefa do Workflow no Databricks (Open-Meteo validada com HTTP 200 no Free Edition). Se a saída de rede for restrita, o mesmo script roda externamente via GitHub Actions/execução local e envia ao Volume pela Files API. |
 | **RNF05** | Resiliência e observabilidade | Retry/backoff, timeout, manifesto com SHA-256 e status, logs claros; falha em cidade impede o disparo do Job e retorna exit code 1. |
 | **RNF06** | Performance e custo | Compute serverless; filtro opcional por `run_id`; `OPTIMIZE` na Gold para compactar arquivos Delta. |
 | **RNF07** | Qualidade de dados | Tipagem explícita; nulos de medição preservados; deduplicação determinística pela carga mais recente. |
@@ -87,7 +88,8 @@ entrega resolve dois desafios independentes e complementares:
    dados; `spec.md` com DDL/dicionário; `prd.md`; `agents.md`; prompts do Genie.
 3. **Código funcional e comentado:** scripts de ingestão e transformação, SQL do Trusted
    Asset e workflow de ingestão.
-4. **Evidências de execução no Databricks:** DAG do Job com as três tarefas concluídas,
+4. **Evidências de execução no Databricks:** DAG do Job com as quatro tarefas concluídas
+   (Ingestão → Bronze → Silver → Gold),
    tabelas das camadas Bronze/Silver/Gold visíveis no Unity Catalog, resultado de
    consultas de validação, constraints e Delta History/Time Travel. Devem ser coletadas
    no workspace após a execução (o repositório não contém credenciais nem screenshots).
@@ -106,7 +108,7 @@ entrega resolve dois desafios independentes e complementares:
 
 | Risco | Mitigação |
 |---|---|
-| Bloqueio de internet no Free Edition | Ingestão externa (GitHub Actions/local) + Files API + Jobs API. |
+| Bloqueio de internet no Free Edition | Ingestão dentro do Workflow quando a API é acessível (validado); fallback externo GitHub Actions/local + Files API + Jobs API. |
 | Indisponibilidade/limite da API pública | Retry com backoff, respeito a `Retry-After`, pausa entre chamadas, falha explícita e manifesto. |
 | Duplicidade em reprocessamentos | Chaves de MERGE, `ROW_NUMBER` por carga mais recente e recálculo determinístico da Gold. |
 | Respostas incorretas do Genie | Instruções rígidas, joins documentados, medidas customizadas e Trusted Asset com CTEs pré-agregadas. |

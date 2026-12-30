@@ -27,7 +27,7 @@ no Databricks**. O repositório contempla duas frentes independentes:
 
 ```mermaid
 flowchart LR
-  A["API Open-Meteo<br/>Geocoding + Forecast"] -->|"GitHub Actions ou execução local<br/>(internet liberada)"| B["Databricks Files API<br/>Unity Catalog Volume"]
+  A["API Open-Meteo<br/>Geocoding + Forecast"] -->|"Notebook Python no Job<br/>(ou GitHub Actions fallback)"| B["Unity Catalog Volume<br/>Landing JSON bruto"]
   B --> C["Landing<br/>JSON bruto por entidade/ano/mês/dia/extração"]
   C --> D["Bronze Delta<br/>bronze_localidades + bronze_clima_diario"]
   D --> E["Silver Delta<br/>silver_localidades + silver_clima_diario<br/>(MERGE incremental)"]
@@ -38,12 +38,12 @@ flowchart LR
   J["prompts/ + trusted asset SQL"] --> I
 ```
 
-**Por que a ingestão roda fora do Databricks?** No *Databricks Free Edition* a
-computação é serverless e a saída de internet dos notebooks é restrita. Por isso o
-script de ingestão roda no **GitHub Actions** (ou em uma máquina local com internet),
-envia os arquivos brutos ao Volume pela **Files API** e dispara o **Databricks Job**
-(`POST /api/2.1/jobs/run-now`). O Databricks fica responsável apenas pelas
-transformações internas (Bronze → Silver → Gold).
+**Como a ingestão roda?** A Open-Meteo foi validada com HTTP 200 de dentro da
+computação serverless deste workspace. A ingestão é um notebook Python parametrizado e
+é a primeira tarefa do **Databricks Workflow** (`00_Landing_Ingestion`), gravando o JSON
+bruto diretamente no Volume UC. O **GitHub Actions** (ou execução local) permanece como
+fallback externo opcional: envia os arquivos pela **Files API** e dispara o Job via
+`POST /api/2.1/jobs/run-now`.
 
 ### Fluxo resumido
 
@@ -274,14 +274,15 @@ escrito no repositório.
 ### 4.6 Importar os notebooks e criar o Databricks Job
 
 1. No Databricks, importe o repositório como **Git folder** (Workspace → Create → Git
-   folder / Repos) ou importe os três arquivos de `src/transformacao/` como notebooks.
+   folder / Repos) ou importe os notebooks de `src/ingestao/` e `src/transformacao/`.
 2. Crie um Job (Workflows) com o nome `FT03_Pipeline_Medallion_OpenMeteo`.
 3. Em **Job parameters**, declare `run_id` com default vazio.
 4. Crie as tarefas **na ordem**, usando computação serverless:
 
    | Tarefa | Notebook | Depende de | Parâmetros da tarefa (`Base parameters`) |
    |---|---|---|---|
-   | `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | — | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
+   | `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `run_id` = `{{job.parameters.run_id}}`, `catalogo`/`schema`/`volume` |
+   | `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | `00_Landing_Ingestion` | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
    | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | `01_Bronze_Layer` | `run_id` = `{{job.parameters.run_id}}`, `modo_carga` = `incremental` |
    | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | `02_Silver_Layer` | `executar_manutencao` = `true`, `executar_vacuum` = `false` |
 
@@ -349,7 +350,7 @@ SHOW TBLPROPERTIES workspace.pipeline_medallion.silver_clima_diario;
 DESCRIBE TABLE EXTENDED workspace.pipeline_medallion.gold_resumo_meteorologico;
 ```
 
-Para as **evidências do desafio**, capture: (a) o DAG do Job com as três tarefas em
+Para as **evidências do desafio**, capture: (a) o DAG do Job com as quatro tarefas em
 verde; (b) execuções concluídas com sucesso; (c) as tabelas das camadas Bronze,
 Silver e Gold visíveis no Unity Catalog; (d) o resultado das consultas acima e (e) `COMMENT`/colunas
 documentadas. A execução real desta entrega está exportada em
@@ -370,7 +371,7 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
   `run_id` vazio.
 - **Execução real no Databricks (30/12/2026):** Job
   `FT03_Pipeline_Medallion_OpenMeteo` (ID `1071736327139564`), run
-  `655257670586366` **SUCCESS** nas três tarefas (Bronze → Silver → Gold). Resultado:
+  `654808806491368` **SUCCESS** nas quatro tarefas (Ingestão → Bronze → Silver → Gold). Resultado:
   `bronze_localidades=18`, `bronze_clima_diario=18`,
   `silver_localidades=18`, `silver_clima_diario=126`,
   `gold_dim_localidade=18`, `gold_dim_tempo=7`,
@@ -435,16 +436,18 @@ Os gabaritos completos (12 campanhas) estão na seção 7 de
 
 ## 6. Decisões de arquitetura
 
-- **Ingestão híbrida (push):** contorna a restrição de saída de rede do Databricks
-  Free Edition e mantém o processamento pesado dentro do Databricks.
+- **Ingestão como primeira tarefa do Workflow:** notebook Python parametrizado grava
+  direto no Volume; o push externo via GitHub Actions/Files API fica como fallback para
+  workspaces com saída de rede restrita.
 - **Landing sem transformação:** os bytes da resposta HTTP são gravados como chegaram;
   qualquer normalização ocorre na Silver. O manifesto registra hash, tamanho e status.
 - **Bronze fiel com schema explícito:** os structs refletem exatamente a estrutura dos
   endpoints (inclusive arrays aninhados); não há regra de negócio nessa camada.
 - **Silver incremental com MERGE:** upsert por chave natural; dedupe por
   `ROW_NUMBER`/timestamp de carga; tipos e nomes padronizados.
-- **Gold pronta para consumo:** agregação por fuso/ano/mês, documentada no Unity
-  Catalog, com `OPTIMIZE` para compactação Delta.
+- **Gold pronta para consumo:** modelo dimensional (`dim_localidade`, `dim_tempo`,
+  `fato_clima_diario`) + mart mensal com métricas derivadas/rankings, documentado no
+  Unity Catalog, com `OPTIMIZE`/retenção/VACUUM controlados.
 - **Notebooks parametrizados:** widgets (`catalogo`, `schema`, `volume`, `run_id`)
   permitem orquestração por Job e reprocessamento por janela de extração.
 - **Genie com Trusted Asset e regras explícitas:** reduz alucinação de SQL,
@@ -455,8 +458,9 @@ Os gabaritos completos (12 campanhas) estão na seção 7 de
 - A API Open-Meteo é pública e gratuita para uso não comercial; respeite os termos e
   limites da fonte. O forecast cobre uma janela limitada de datas passadas/futuras;
   para histórico longo seria necessário o endpoint de arquivo (`archive-api`).
-- O Free Edition limita computação serverless e saída de rede; use o GitHub Actions
-  para a Landing e serverless para as transformações.
+- O Free Edition limita computação serverless e pode restringir saída de rede. Neste
+  workspace a Open-Meteo respondeu HTTP 200 de dentro do Databricks; se outro workspace
+  bloquear, use o fallback GitHub Actions/Files API para a Landing.
 - `COMMENT ON TABLE/COLUMN` exige Unity Catalog no Databricks; em execução local
   (Spark OSS) o script tenta um fallback e apenas registra avisos.
 - Os testes locais de Spark exigem Java (para o PySpark). A ingestão Landing não exige
@@ -482,8 +486,8 @@ o Job no seu workspace Databricks.
 | Landing em Volume por entidade/data/extração | Volume `landing/entidade=.../ano=.../mes=.../dia=.../extracao=...` | Implementado e validado localmente |
 | Bronze fiel em Delta com metadados | `01_bronze_layer.py` | Implementado e validado localmente |
 | Silver tipada, deduplicada e incrementada | `02_silver_layer.py` + constraints + MERGE | Implementado e validado localmente (baseline) |
-| Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado e validado no Databricks (run `655257670586366`) |
+| Gold com ≥4 perguntas de negócio/modelagem | `03_gold_layer.py` + tabelas dimensionais/mart | Implementado e validado no Databricks (run `654808806491368`) |
 | Delta Lake, Time Travel, retenção e `OPTIMIZE` | `02_silver_layer.py`, `03_gold_layer.py` | Time Travel/retenção/constraints validados; `OPTIMIZE` executado via SQL Warehouse em 30/12/2026 |
-| Workflow multi-tarefa e notebooks parametrizados | Job Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
+| Workflow multi-tarefa e notebooks parametrizados | Job Ingestão → Bronze → Silver → Gold + widgets `run_id`/`modo_carga` | Job executado com sucesso; evidências em `docs/evidence/` |
 | README técnico, repositório GitHub e testes | `README.md`, `spec.md`, `tests/`, CI | Testes/CI e documentação prontos; código no GitHub (`main`) |
 | Agente Genie Marketing Performance | Prompts + Trusted Asset SQL + Space configurado | Configurado e benchmark 5/5 validado com dataset sintético calibrado; dataset oficial do curso ausente neste workspace |

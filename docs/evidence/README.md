@@ -11,30 +11,36 @@ Execução real no workspace `https://dbc-c1ca6c1b-bbc0.cloud.databricks.com`
 
 - **Job:** `FT03_Pipeline_Medallion_OpenMeteo`
 - **Job ID:** `1071736327139564`
-- **Run ID:** `655257670586366`
+- **Run ID:** `654808806491368`
 - **Resultado:** `TERMINATED / SUCCESS`
-- **URL do run:** https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/655257670586366
+- **URL do run:** https://dbc-c1ca6c1b-bbc0.cloud.databricks.com/?o=7474659957537705#job/1071736327139564/run/654808806491368
 - **Configuração exportada:** [`job_config.json`](job_config.json)
 - **Run exportado:** [`job_run_success.json`](job_run_success.json)
 - **Saídas das tarefas:** [`task_outputs.json`](task_outputs.json)
 
-DAG executado com dependências sequenciais:
+DAG executado com dependências sequenciais (Ingestão → Bronze → Silver → Gold):
 
 ```text
-01_Bronze_Layer  (SUCCESS, ~74 s)
-        └──► 02_Silver_Layer  (SUCCESS, ~75 s)
-                    └──► 03_Gold_Layer  (SUCCESS, ~74 s)
+00_Landing_Ingestion  (SUCCESS, ~30 s)
+        └──► 01_Bronze_Layer  (SUCCESS, ~29 s)
+                    └──► 02_Silver_Layer  (SUCCESS, ~60 s)
+                                └──► 03_Gold_Layer  (SUCCESS, ~69 s)
 ```
 
 Parâmetro do Job: `run_id = entrega-20261230-01`.
 
-## Ingestão Landing
+## Ingestão Landing (executada como notebook dentro do Job)
 
 - `18` arquivos de geocoding + `18` arquivos de forecast + manifesto no Volume
   `workspace.pipeline_medallion.landing_raw_volume/landing/entidade=.../ano=2026/mes=12/dia=30/extracao=entrega-20261230-01/`.
 - Período dos dados: `2026-12-23` a `2026-12-29`.
 - `0` falhas na ingestão; `23.725` bytes de resposta bruta + manifesto.
-- Job disparado via `POST /api/2.1/jobs/run-now` com o mesmo `run_id`.
+- A tarefa `00_Landing_Ingestion` roda o notebook Python parametrizado por widgets
+  (`catalogo`, `schema`, `volume`, `cities`, `start_date`, `end_date`, `run_id`) dentro
+  do Databricks e grava diretamente no Volume via `dbutils.fs.put`; o Job foi disparado
+  via `POST /api/2.1/jobs/run-now` com `run_id = entrega-20261230-01`.
+- O workflow GitHub Actions continua como fallback externo opcional, mas a execução
+  oficial de evidência é o DAG de 4 tarefas acima.
 
 ## Resultado das camadas
 
@@ -82,10 +88,10 @@ As quatro perguntas de negócio do `README`/`spec.md` são respondidas pelas col
   e `delta.logRetentionDuration = interval 30 days` configuradas nas tabelas Gold.
 - **Comentários:** as 8 tabelas possuem comentário no Unity Catalog; a
   `gold_resumo_meteorologico` tem 21 colunas com comentário.
-- **OPTIMIZE:** executado com sucesso via SQL Warehouse em
-  `gold_fato_clima_diario` e `gold_resumo_meteorologico` em 30/12/2026
-  (`statement execution` → `SUCCEEDED`); o notebook também permite executar via
-  widget `executar_manutencao = true`.
+- **Manutenção e retenção:** `OPTIMIZE` executado nas tabelas fato/resumo (também
+  habilitado no Job com `executar_manutencao = true`) e `VACUUM ... RETAIN 168 HOURS`
+  executado com sucesso nas 6 tabelas Silver/Gold em 30/12/2026, preservando a janela
+  de Time Travel de 7 dias.
 
 ## Arquivos de evidência
 

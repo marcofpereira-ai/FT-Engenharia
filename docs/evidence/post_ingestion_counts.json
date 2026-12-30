@@ -1,0 +1,34 @@
+[
+  {
+    "tabela": "bronze_localidades",
+    "linhas": "18"
+  },
+  {
+    "tabela": "bronze_clima_diario",
+    "linhas": "18"
+  },
+  {
+    "tabela": "silver_localidades",
+    "linhas": "18"
+  },
+  {
+    "tabela": "silver_clima_diario",
+    "linhas": "126"
+  },
+  {
+    "tabela": "gold_dim_localidade",
+    "linhas": "18"
+  },
+  {
+    "tabela": "gold_dim_tempo",
+    "linhas": "7"
+  },
+  {
+    "tabela": "gold_fato_clima_diario",
+    "linhas": "126"
+  },
+  {
+    "tabela": "gold_resumo_meteorologico",
+    "linhas": "12"
+  }
+]

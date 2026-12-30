@@ -6,9 +6,10 @@ A solução de engenharia é um pipeline **medalhão** no Databricks, com:
 
 - **Unity Catalog** para governança (catálogo → schema → volume/tabelas);
 - **Delta Lake** para armazenamento transacional (ACID, time travel, `OPTIMIZE`);
-- **Databricks Workflows** para orquestração das tarefas Bronze → Silver → Gold;
-- **GitHub Actions** (ou execução local) para a ingestão externa, contornando a
-  restrição de saída de internet do Free Edition.
+- **Databricks Workflows** para orquestração das tarefas **Ingestão → Bronze → Silver → Gold**;
+- **GitHub Actions** (ou execução local) como fallback externo quando a saída de internet
+  do workspace for restrita; no workspace atual a Open-Meteo é acessível de dentro do
+  Databricks (validado com HTTP 200) e a ingestão roda como notebook no próprio Workflow.
 
 Defaults de destino:
 
@@ -226,9 +227,22 @@ O mart `gold_resumo_meteorologico` agrega a Silver por fuso/ano/mês e adiciona:
 
 ---
 
-## 6. Automação híbrida (GitHub Actions + Files API + Jobs API)
+## 6. Ingestão no Workflow e fallback externo
 
-Arquivo: `.github/workflows/ingestao_api.yml`.
+### 6.1 Modo oficial: notebook Python como primeira tarefa
+
+`src/ingestao/00_landing_api_ingestion.py` é um notebook Python parametrizado por
+widgets (`catalogo`, `schema`, `volume`, `landing_prefix`, `cities`, `start_date`,
+`end_date`, `run_id`). No Job `FT03_Pipeline_Medallion_OpenMeteo`, a tarefa
+`00_Landing_Ingestion` consulta a Open-Meteo via HTTPS, grava o JSON bruto e o
+manifesto diretamente no Volume UC (`dbutils.fs.put`, com fallback de escrita Python)
+e retorna sucesso antes de `01_Bronze_Layer`. DAG validado em 30/12/2026:
+`00_Landing_Ingestion → 01_Bronze_Layer → 02_Silver_Layer → 03_Gold_Layer`
+(run `654808806491368`, `SUCCESS`).
+
+### 6.2 Fallback externo: GitHub Actions + Files API
+
+O mesmo arquivo pode ser executado como script (`.github/workflows/ingestao_api.yml`):
 
 1. **Gatilhos:** `schedule` diário (`0 9 * * *`, 09:00 UTC) e `workflow_dispatch`
    com `start_date`, `end_date`, `trigger_job`.
@@ -242,7 +256,7 @@ Arquivo: `.github/workflows/ingestao_api.yml`.
    GitHub Secrets; catálogo/schema/volume podem ser definidos em GitHub Variables.
    Nenhum segredo é escrito em log ou no repositório.
 
-O workflow falha explicitamente se os secrets obrigatórios estiverem ausentes.
+Use o fallback somente se o workspace bloquear a saída HTTPS para a API.
 
 ---
 
@@ -254,7 +268,8 @@ O workflow falha explicitamente se os secrets obrigatórios estiverem ausentes.
 
 | Tarefa | Notebook | Depende de | Base parameters |
 |---|---|---|---|
-| `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | — | `run_id={{job.parameters.run_id}}` |
+| `00_Landing_Ingestion` | `src/ingestao/00_landing_api_ingestion.py` | — | `run_id={{job.parameters.run_id}}`, `catalogo/schema/volume` |
+| `01_Bronze_Layer` | `src/transformacao/01_bronze_layer.py` | `00_Landing_Ingestion` | `run_id={{job.parameters.run_id}}` |
 | `02_Silver_Layer` | `src/transformacao/02_silver_layer.py` | `01_Bronze_Layer` | `run_id={{job.parameters.run_id}}` |
 | `03_Gold_Layer` | `src/transformacao/03_gold_layer.py` | `02_Silver_Layer` | — |
 
