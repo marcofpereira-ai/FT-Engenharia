@@ -47,6 +47,7 @@ jobs:
       DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG }}
       DATABRICKS_SCHEMA: ${{ vars.DATABRICKS_SCHEMA }}
       DATABRICKS_VOLUME: ${{ vars.DATABRICKS_VOLUME }}
+      INPUT_TRIGGER_JOB: ${{ github.event.inputs.trigger_job }}
 
     steps:
       - name: Checkout
@@ -94,7 +95,6 @@ jobs:
         env:
           IN_START_DATE: ${{ github.event.inputs.start_date }}
           IN_END_DATE: ${{ github.event.inputs.end_date }}
-          IN_TRIGGER: ${{ github.event.inputs.trigger_job }}
         run: |
           set -euo pipefail
           args=()
@@ -104,12 +104,20 @@ jobs:
           if [ -n "${IN_END_DATE:-}" ]; then
             args+=(--end-date "${IN_END_DATE}")
           fi
-          if [ "${IN_TRIGGER:-}" = "false" ]; then
-            args+=(--no-trigger)
-          fi
+          args+=(--no-trigger)
           python src/ingestao/00_landing_api_ingestion.py \
             --run-id "gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             "${args[@]}"
+
+      - name: Disparar Job oficial apos fallback externo
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'external' && env.INPUT_TRIGGER_JOB != 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/trigger_databricks_job.py \
+            --run-id "gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --executar-ingestao false \
+            --wait
 
       - name: Resumo do workflow
         if: always()
