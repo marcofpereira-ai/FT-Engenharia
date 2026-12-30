@@ -1,0 +1,18 @@
+{
+  "q1": {
+    "question": "What is the capital of Brazil and when was it inaugurated?",
+    "conversation_id": "01f2049e04e711178b1e49c51321f01e",
+    "message_id": "01f2049e04f414e2ada73360de2d9b1c",
+    "status": "COMPLETED",
+    "answer_text": "This question is outside the scope of this project. I can answer questions about marketing campaigns, spend, customer acquisition, revenue, and churn using the provided tables. For example, you can ask about campaign performance, cost per lead, or customer acquisition cost.",
+    "queries": []
+  },
+  "q2": {
+    "question": "Who won the 2022 FIFA World Cup?",
+    "conversation_id": "01f2049e04e7111aad26ffbda50aa85b",
+    "message_id": "01f2049e04f418f5acc0c5ca8de8f903",
+    "status": "COMPLETED",
+    "answer_text": "This question is outside the scope of this project. I can only answer questions about the marketing data in workspace.subscription_demo, such as campaign performance, customer acquisition, spend, revenue, or churn. Examples: \"How is each campaign performing?\" or \"What is the cost per lead for each channel?\"",
+    "queries": []
+  }
+}

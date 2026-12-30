@@ -1,0 +1,18 @@
+{
+  "q1": {
+    "question": "Qual é a capital do Brasil e quando foi inaugurada?",
+    "conversation_id": "01f2049dfeb01d659cf72183886d96f2",
+    "message_id": "01f2049dfec9124ba1f18aba9fc6d9a6",
+    "status": "COMPLETED",
+    "answer_text": "Essa pergunta nao faz parte deste projeto.  \nExemplos de perguntas que posso responder:  \n- Qual foi a temperatura média em Brasília entre 23 e 29/12/2026?  \n- Quais cidades tiveram mais dias de chuva no período?  \n- Qual fuso horário registrou a maior precipitação total em dezembro de 2026?",
+    "queries": []
+  },
+  "q2": {
+    "question": "Quem ganhou a Copa do Mundo de 2022?",
+    "conversation_id": "01f2049dfeb01d5e8a89b69bd70dbe77",
+    "message_id": "01f2049dfec912508e10e1b9887d6767",
+    "status": "COMPLETED",
+    "answer_text": "Essa pergunta nao faz parte deste projeto. Exemplos de perguntas que posso responder: \"Qual cidade teve a maior temperatura média em 2026-12-25?\", \"Quantos dias de chuva houve em São Paulo no período?\", \"Quais fusos horários apresentaram a maior precipitação total no mês de dezembro de 2026?\"",
+    "queries": []
+  }
+}

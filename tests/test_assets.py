@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 
 import sqlglot
@@ -93,6 +94,25 @@ def test_databricks_validation_pack_exists_and_is_indexed():
     assert len(prints) == 8
     assert all(path.stat().st_size > 10000 for path in prints)
     assert "databricks/README.md" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_genie_scope_guardrails_are_configured_and_validated():
+    for filename, marker in (
+        ("climate_genie_space_config.json", "ESCOPO E LIMITES:"),
+        ("genie_space_config.json", "SCOPE AND LIMITS:"),
+    ):
+        config = json.loads(
+            (ROOT / "docs/evidence" / filename).read_text(encoding="utf-8")
+        )
+        assert marker in json.dumps(config, ensure_ascii=False)
+    summary = json.loads(
+        (ROOT / "docs/evidence/genie_guardrails_validation.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert summary["guardrails_all_refused"] is True
+    assert summary["benchmark_after_guardrails"]["climate_all_expected_values_found"] is True
+    assert summary["benchmark_after_guardrails"]["marketing_validator_all_passed"] is True
 
 
 def test_python_sources_compile():

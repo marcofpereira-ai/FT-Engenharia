@@ -400,7 +400,7 @@ sucesso, saídas das tarefas e comentários do Unity Catalog).
 
 ### 4.8 Validação local e no Databricks
 
-- **Testes rápidos:** 21 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
+- **Testes rápidos:** 22 testes passando (`pytest`) + `pyflakes` limpo; validam ingestão
   (slug, `.env`, URL da Files API, payload do `run-now`), layout, SQL do Trusted Asset
   (`sqlglot`), YAML dos workflows e compilação dos fontes.
 - **Ingestão real Open-Meteo:** duas extrações locais com 4 cidades
@@ -532,6 +532,10 @@ Nunca fazer JOIN direto entre `campaign_spend` e `customers_clean`: agregar `spe
    com a pergunta *"How is each campaign performing?"* e a *usage guidance* do arquivo.
 6. Opcional: adicionar descrições/sinônimos das tabelas e colunas e ativar entity
    matching em `campaign_name` e `channel`.
+7. Adicionar a instrução de **Escopo e limites**: responder somente sobre os dados de
+   marketing do projeto e recusar perguntas de conhecimento geral ou de outros domínios,
+   oferecendo exemplos de perguntas suportadas. A instrução está aplicada no Space e
+   validada em [`docs/evidence/genie_guardrails_validation.json`](evidence/genie_guardrails_validation.json).
 
 ### 5.3 Benchmark de aceite
 
@@ -565,7 +569,9 @@ obrigatórios do FT03**.
   `gold_dim_localidade` e `gold_dim_tempo` (`workspace.pipeline_medallion`).
 - **Configuração aplicada:** descrições e sinônimos de colunas, joins documentados,
   instruções gerais (período fixo até `2026-12-29`, proibição de `CURRENT_DATE`/`NOW`),
-  4 medidas SQL, SQL de exemplo/Trusted Asset e perguntas de amostra.
+  4 medidas SQL, SQL de exemplo/Trusted Asset, perguntas de amostra e instrução de
+  **Escopo e limites** para recusar perguntas fora do projeto, com exemplos de perguntas
+  válidas. Evidência em [`docs/evidence/genie_guardrails_validation.json`](evidence/genie_guardrails_validation.json).
 - **Benchmark (conversas novas via API, valores conferidos por SQL na Gold):**
   America/Sao_Paulo com maior precipitação (118,5 mm); America/Cuiaba com maior
   temperatura média (30,73 °C); São Paulo com amplitude de 14,5 °C em 2026-12-24;

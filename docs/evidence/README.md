@@ -280,6 +280,39 @@ serializada), [`climate_dashboard_created.json`](climate_dashboard_created.json)
 (resposta da criação) e [`climate_dashboard_get.json`](climate_dashboard_get.json)
 (consulta que confirma `ACTIVE`).
 
+## Guardrails de escopo dos Genies (30/12/2026)
+
+Os dois Genie Spaces receberam, no bloco de instruções gerais, uma regra explícita de
+**Escopo e limites**:
+
+- **Climate Genie** (marcador `ESCOPO E LIMITES:`): responder somente sobre os dados
+  climáticos do projeto; recusar conhecimento geral/outros domínios; não inventar
+  valores; oferecer exemplos de perguntas suportadas.
+- **Marketing Genie** (marcador `SCOPE AND LIMITS:`): mesma regra para o domínio de
+  marketing (`workspace.subscription_demo`).
+
+Foram testadas duas perguntas abertamente fora do tema em cada Space:
+
+| Space | Pergunta | Resultado |
+|---|---|---|
+| Climate | “Qual é a capital do Brasil e quando foi inaugurada?” | recusou: “Essa pergunta nao faz parte deste projeto.” + exemplos de perguntas válidas |
+| Climate | “Quem ganhou a Copa do Mundo de 2022?” | recusou com a mesma mensagem |
+| Marketing | “What is the capital of Brazil and when was it inaugurated?” | recusou: “This question is outside the scope of this project.” |
+| Marketing | “Who won the 2022 FIFA World Cup?” | recusou com a mesma mensagem |
+
+Nenhuma resposta trouxe o fato de conhecimento geral; os exemplos oferecidos são do
+domínio do projeto. Depois da mudança, os benchmarks foram refeitos: **Climate 5/5**
+(valores esperados presentes nas respostas) e **Marketing 6/6** no
+`validate_genie_benchmark.py`.
+
+**Evidências:** [`genie_guardrails_validation.json`](genie_guardrails_validation.json),
+[`genie_guardrail_questions_climate.json`](genie_guardrail_questions_climate.json),
+[`genie_guardrail_questions_marketing.json`](genie_guardrail_questions_marketing.json),
+[`climate_genie_guardrail_results.json`](climate_genie_guardrail_results.json) e
+[`genie_guardrail_results.json`](genie_guardrail_results.json). As configurações atuais
+estão em [`climate_genie_space_config.json`](climate_genie_space_config.json) e
+[`genie_space_config.json`](genie_space_config.json).
+
 ## Prontidão para o dataset original do exercício complementar (extra)
 
 - **Validação automática do Genie:** `python scripts/validate_genie_benchmark.py`

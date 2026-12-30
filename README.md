@@ -15,7 +15,7 @@ Inclui ainda os ativos de governança do **Agente Genie Marketing Performance**
 **Status:** ✅ pipeline oficial executado com sucesso no Databricks
 (run inicial `654808806491368`; atualizações `864764909286386` e `567045615662366`,
 4 tarefas cada) · ✅ atualização diária agendada via GitHub Actions validada · 🧪 CI e
-**21 testes** passando · ✅ extra opcional: Parquet staging/exportação validado no
+**22 testes** passando · ✅ extra opcional: Parquet staging/exportação validado no
 Databricks · ✅ extra opcional: Genie **Marketing Performance** configurado
 e **5/5 perguntas** do benchmark validadas com dataset sintético de demonstração (não é
 requisito oficial do FT03) · ✅ extras opcionais com dados da API: **Climate Genie 5/5**
@@ -92,7 +92,7 @@ payload e manifesto com SHA-256. O payload bruto é gravado sem alteração em:
   constraints Delta, retenção configurada e `VACUUM` opt-in.
 - **Parametrização:** widgets `catalogo`, `schema`, `volume`, `run_id`, `modo_carga`,
   `executar_manutencao`, `executar_vacuum` e `executar_ingestao` (no notebook de Landing).
-- **Qualidade:** `pytest` (21 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
+- **Qualidade:** `pytest` (22 testes), `pyflakes`, `sqlglot`, `PyYAML` e CI no GitHub
   Actions a cada push/PR.
 
 ---
@@ -302,6 +302,12 @@ python scripts/generate_synthetic_subscription_demo.py --output-dir data/synthet
 | 4 | Which campaigns bring in customers who cancel the most? | Marketplace Listing 26.5%, Newsletter Nurture 24.6%, Competitor Keywords 24.1%, ... |
 | 5 | If we stopped every costly campaign... | **$551.738** economizados e **432** clientes perdidos em 2025 |
 
+**Escopo e guardrails:** o Space foi instruído a responder somente sobre os dados de
+marketing deste projeto e a recusar perguntas de conhecimento geral ou de outros
+domínios. No teste, “What is the capital of Brazil and when was it inaugurated?” e
+“Who won the 2022 FIFA World Cup?” receberam a resposta *“This question is outside the
+scope of this project.”*; [evidência](docs/evidence/genie_guardrails_validation.json).
+
 Configuração e resultados completos: [`docs/evidence/genie_space_config.json`](docs/evidence/genie_space_config.json),
 [`docs/evidence/genie_benchmark_results.json`](docs/evidence/genie_benchmark_results.json) e
 [`docs/evidence/synthetic_dataset_summary.json`](docs/evidence/synthetic_dataset_summary.json).
@@ -347,6 +353,10 @@ não exige alterar o agente.
 - **Configuração:** descrições e sinônimos de colunas, joins documentados, instruções
   gerais (período fixo até `2026-12-29`, proibição de `CURRENT_DATE`/`NOW`), 4 medidas
   SQL, SQL de exemplo/Trusted Asset e perguntas de amostra.
+- **Escopo e guardrails:** o Space recusa perguntas fora do projeto, como “Qual é a
+  capital do Brasil e quando foi inaugurada?” e “Quem ganhou a Copa do Mundo de 2022?”,
+  respondendo que a pergunta não faz parte do projeto e sugerindo perguntas sobre os
+  dados climáticos; [evidência](docs/evidence/genie_guardrails_validation.json).
 - **Benchmark 5/5 (conversas novas via API), cada valor conferido por SQL na Gold:**
 
 | # | Pergunta | Resultado |
@@ -368,6 +378,7 @@ python scripts/run_genie_benchmark.py --space-id 01f204922fb81dabbe2b268a0f07f17
 [`climate_genie_questions.json`](docs/evidence/climate_genie_questions.json),
 [`climate_genie_benchmark_results.json`](docs/evidence/climate_genie_benchmark_results.json)
 e [`climate_genie_validation.json`](docs/evidence/climate_genie_validation.json).
+Guardrails e benchmark pós-guardrail: [`genie_guardrails_validation.json`](docs/evidence/genie_guardrails_validation.json).
 
 ### Dashboard AI/BI "Clima Brasil — Open-Meteo (Gold)"
 

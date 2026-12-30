@@ -1,16 +1,16 @@
 {
   "q1": {
     "question": "Qual fuso horário apresentou a maior precipitação total no período?",
-    "conversation_id": "01f20492459c1957897b09f733477066",
-    "message_id": "01f2049245a51ba9bb5dfaad12a6ad98",
+    "conversation_id": "01f2049e0b27167e9b17de4a08dc3332",
+    "message_id": "01f2049e0b311d4f8814d103076c1107",
     "status": "COMPLETED",
-    "answer_text": "No período de 23/12/2026 a 29/12/2026, o fuso horário **America/Sao_Paulo** apresentou a maior precipitação total, com **118,5 mm** acumulados. Este valor foi o mais alto entre todos os fusos analisados.",
+    "answer_text": "O fuso horário **America/Sao_Paulo** apresentou a maior precipitação total no período analisado, com **118,5 mm** acumulados entre 23/12/2026 e 29/12/2026. Este valor representa o maior volume de chuva entre todos os fusos horários disponíveis nos dados do projeto.",
     "queries": [
       {
         "sql": "WITH ranked_fusos AS (\n  SELECT fuso_horario,\n         ROUND(SUM(precipitacao_total_mm), 1) AS precipitacao_total_mm,\n         RANK() OVER (ORDER BY SUM(precipitacao_total_mm) DESC) AS rank\n  FROM workspace.pipeline_medallion.gold_fato_clima_diario\n  GROUP BY fuso_horario\n)\nSELECT fuso_horario, precipitacao_total_mm\nFROM ranked_fusos\nWHERE rank = 1",
-        "description": "Você quer saber qual fuso horário teve a maior precipitação total acumulada no período disponível nos dados.",
+        "description": "Você quer saber qual fuso horário teve a maior precipitação total acumulada no período observado, que vai de 23 a 29 de dezembro de 2026.",
         "row_count": 1,
-        "statement_id": "01f20492-4819-1d70-8a71-24447cda01e9",
+        "statement_id": "01f2049e-0d52-114a-aa3e-f5ba811cbaf6",
         "columns": [
           "fuso_horario",
           "precipitacao_total_mm"
@@ -26,16 +26,16 @@
   },
   "q2": {
     "question": "Qual fuso horário teve a maior temperatura média no período?",
-    "conversation_id": "01f20492459c17ed8f5f81f46f7435c0",
-    "message_id": "01f2049245a51812a187b865c9497b53",
+    "conversation_id": "01f2049e0b2715db9b39a90bf72d2a12",
+    "message_id": "01f2049e0b37112eb2bb9962e3211003",
     "status": "COMPLETED",
-    "answer_text": "No período de 23/12/2026 a 29/12/2026, o fuso horário **America/Cuiaba** teve a maior temperatura média, com **30,73°C**. Este valor representa a média mais alta entre todos os fusos analisados.",
+    "answer_text": "No período de dezembro de 2026, o fuso horário **America/Cuiaba** registrou a maior temperatura média, com **30,73°C**. Esta informação cobre o ranking mensal entre os fusos disponíveis para o mês de dezembro de 2026.",
     "queries": [
       {
-        "sql": "SELECT fuso_horario, ROUND(AVG(temperatura_media_c), 2) AS temperatura_media_c\nFROM workspace.pipeline_medallion.gold_fato_clima_diario\nWHERE temperatura_media_c IS NOT NULL\nGROUP BY fuso_horario\nORDER BY temperatura_media_c DESC\nLIMIT 1",
-        "description": "Você quer saber qual fuso horário apresentou a maior temperatura média durante o período disponível nos dados.",
+        "sql": "WITH ranked AS (\n  SELECT \n    `fuso_horario`,\n    ROUND(`temperatura_media_c`, 2) AS temperatura_media_c,\n    RANK() OVER (ORDER BY `temperatura_media_c` DESC) AS rk\n  FROM `workspace`.`pipeline_medallion`.`gold_resumo_meteorologico`\n  WHERE `ano` = 2026 AND `mes` = 12 AND `temperatura_media_c` IS NOT NULL\n)\nSELECT `fuso_horario`, temperatura_media_c\nFROM ranked\nWHERE rk = 1;",
+        "description": "Você quer saber qual fuso horário teve a maior temperatura média no mês de dezembro de 2026.",
         "row_count": 1,
-        "statement_id": "01f20492-4857-1043-a4a9-bdb04ce281ac",
+        "statement_id": "01f2049e-0e61-10ba-a569-ba6e1fc311b7",
         "columns": [
           "fuso_horario",
           "temperatura_media_c"
@@ -51,18 +51,18 @@
   },
   "q3": {
     "question": "Qual cidade teve a maior amplitude térmica em um único dia no período?",
-    "conversation_id": "01f20492459c17eda974ee3aeefca24e",
-    "message_id": "01f2049245a5122e8ad99dd9d6ff97c1",
+    "conversation_id": "01f2049e0b261c698dc86d612153bfa4",
+    "message_id": "01f2049e0b2f15ea94c98abf8071e8b9",
     "status": "COMPLETED",
-    "answer_text": "A cidade com a maior amplitude térmica em um único dia no período foi **São Paulo**, no estado de São Paulo, com amplitude de **14,5°C** registrada em **2026-12-24**. O período analisado vai de 2026-12-23 a 2026-12-29.",
+    "answer_text": "No período de 23/12/2026 a 29/12/2026, a maior amplitude térmica registrada em um único dia foi de **14,5°C** na cidade de **São Paulo**, estado de São Paulo, em **24/12/2026**.\nEsse valor representa o maior diferencial entre temperatura máxima e mínima observado entre todas as cidades e dias analisados.",
     "queries": [
       {
-        "sql": "WITH ranked AS (\n  SELECT \n    localidade.nome_localidade AS cidade,\n    localidade.estado_uf,\n    fato.data,\n    ROUND(fato.amplitude_termica_c, 2) AS amplitude_termica_c,\n    RANK() OVER (ORDER BY fato.amplitude_termica_c DESC) AS rk\n  FROM workspace.pipeline_medallion.gold_fato_clima_diario AS fato\n  JOIN workspace.pipeline_medallion.gold_dim_localidade AS localidade\n    ON fato.id_localidade = localidade.id_localidade\n  WHERE fato.amplitude_termica_c IS NOT NULL\n    AND localidade.nome_localidade IS NOT NULL\n)\nSELECT cidade, estado_uf, data, amplitude_termica_c\nFROM ranked\nWHERE rk = 1",
-        "description": "Você quer saber qual cidade brasileira teve a maior diferença entre a temperatura máxima e mínima em um único dia durante o período disponível.",
+        "sql": "WITH ranked AS (\n  SELECT \n    localidade.nome_localidade,\n    localidade.estado_uf,\n    fato.data,\n    ROUND(fato.amplitude_termica_c, 2) AS amplitude_termica_c,\n    RANK() OVER (ORDER BY fato.amplitude_termica_c DESC) AS rk\n  FROM workspace.pipeline_medallion.gold_fato_clima_diario AS fato\n  JOIN workspace.pipeline_medallion.gold_dim_localidade AS localidade\n    ON fato.id_localidade = localidade.id_localidade\n  WHERE fato.amplitude_termica_c IS NOT NULL\n    AND localidade.nome_localidade IS NOT NULL\n    AND localidade.estado_uf IS NOT NULL\n)\nSELECT nome_localidade, estado_uf, data, amplitude_termica_c\nFROM ranked\nWHERE rk = 1",
+        "description": "Você quer saber qual cidade brasileira teve a maior diferença entre a temperatura máxima e mínima em um único dia dentro do período disponível.",
         "row_count": 1,
-        "statement_id": "01f20492-48fa-19fd-930a-6f17832e7495",
+        "statement_id": "01f2049e-0ea2-13ae-aa8c-bde97e3b7c80",
         "columns": [
-          "cidade",
+          "nome_localidade",
           "estado_uf",
           "data",
           "amplitude_termica_c"
@@ -80,16 +80,16 @@
   },
   "q4": {
     "question": "Qual foi a temperatura média geral das 18 cidades no dia 2026-12-23?",
-    "conversation_id": "01f20492459c18869e639a00fe964c70",
-    "message_id": "01f2049245a5122e9101382faf6b3772",
+    "conversation_id": "01f2049e0b271011af0d2d0639577114",
+    "message_id": "01f2049e0b3710a28567234429d192c9",
     "status": "COMPLETED",
-    "answer_text": "No dia **2026-12-23**, a temperatura média geral das 18 cidades foi de **28,34 °C**. Este valor representa a média das temperaturas registradas nas cidades para esse dia, considerando apenas dados válidos.",
+    "answer_text": "No dia 2026-12-23, a **temperatura média geral das 18 cidades** foi de **28,34°C**. Este valor representa a média das temperaturas registradas nas cidades para essa data, conforme os dados disponíveis.",
     "queries": [
       {
-        "sql": "SELECT ROUND(AVG(`temperatura_media_c`), 2) AS temperatura_media_geral_c\nFROM `workspace`.`pipeline_medallion`.`gold_fato_clima_diario`\nWHERE `data` = DATE'2026-12-23' AND `temperatura_media_c` IS NOT NULL",
+        "sql": "SELECT ROUND(AVG(`temperatura_media_c`), 2) AS temperatura_media_geral_c FROM `workspace`.`pipeline_medallion`.`gold_fato_clima_diario` WHERE `data` = DATE'2026-12-23' AND `temperatura_media_c` IS NOT NULL;",
         "description": "Você quer saber a temperatura média geral das 18 cidades brasileiras no dia 23 de dezembro de 2026.",
         "row_count": 1,
-        "statement_id": "01f20492-47fb-1b16-a728-96d22fbf5a5b",
+        "statement_id": "01f2049e-0cfe-1822-b064-ea841b540b93",
         "columns": [
           "temperatura_media_geral_c"
         ],
@@ -103,16 +103,16 @@
   },
   "q5": {
     "question": "Qual cidade registrou a maior velocidade máxima de vento no período?",
-    "conversation_id": "01f2049245a119a598a55adc3a6f793d",
-    "message_id": "01f2049245a914158c91cdf40ae23a97",
+    "conversation_id": "01f2049e0b261b1ba9e91bb0b3fdd1ea",
+    "message_id": "01f2049e0b311caca691078ce1e29eef",
     "status": "COMPLETED",
-    "answer_text": "A cidade que registrou a maior velocidade máxima de vento no período foi **Aeroporto de Fernando de Noronha, Pernambuco**, com **32,50 km/h** em **2026-12-23**. O período analisado vai de 2026-12-23 a 2026-12-29.",
+    "answer_text": "A cidade que registrou a maior velocidade máxima de vento no período foi **Aeroporto de Fernando de Noronha, Pernambuco**, com **32,50 km/h** em **2026-12-23**. Os dados cobrem o período de 2026-12-23 a 2026-12-29.",
     "queries": [
       {
         "sql": "WITH ranked AS (\n  SELECT \n    localidade.nome_localidade,\n    localidade.estado_uf,\n    fato.velocidade_vento_max_kmh,\n    fato.data,\n    RANK() OVER (ORDER BY fato.velocidade_vento_max_kmh DESC) AS rank\n  FROM workspace.pipeline_medallion.gold_fato_clima_diario AS fato\n  JOIN workspace.pipeline_medallion.gold_dim_localidade AS localidade\n    ON fato.id_localidade = localidade.id_localidade\n  WHERE fato.velocidade_vento_max_kmh IS NOT NULL\n)\nSELECT nome_localidade, estado_uf, velocidade_vento_max_kmh, data\nFROM ranked\nWHERE rank = 1;",
         "description": "Você quer saber qual cidade registrou a maior velocidade máxima do vento durante o período disponível nos dados.",
         "row_count": 1,
-        "statement_id": "01f20492-4813-1e32-b53c-34b85d6b50d7",
+        "statement_id": "01f2049e-0e92-15ae-bd8a-445de2ef2817",
         "columns": [
           "nome_localidade",
           "estado_uf",

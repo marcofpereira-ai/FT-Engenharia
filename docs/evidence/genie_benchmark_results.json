@@ -1,16 +1,16 @@
 {
   "q1": {
     "question": "What is the customer acquisition cost for each campaign?",
-    "conversation_id": "01f2045bf4261f78b4f6467dfa992149",
-    "message_id": "01f2045bf42f1e87b8f9f15b050f4df5",
+    "conversation_id": "01f2049e170b1cc7b1998cdad3cd4474",
+    "message_id": "01f2049e17131f59bbfc7833609c908d",
     "status": "COMPLETED",
-    "answer_text": "The customer acquisition cost (CAC) for each campaign ranges from **40** to **2714**. Some of the highest CAC values are:\n- **Virtual Industry Summit**: 2714\n- **YouTube Pre-roll**: 1483\n- **Competitor Keywords**: 892\n- **Facebook Lead Ads**: 489\n- **LinkedIn Sponsored Content**: 385\n\nThe lowest CAC is for **Newsletter Nurture** at 40, while the highest is for **Virtual Industry Summit** at 2714.",
+    "answer_text": "The customer acquisition cost (CAC) for each campaign ranges from **40.0** to **2714.0**. Some of the highest CAC values are:\n- **Virtual Industry Summit**: 2714.0\n- **YouTube Pre-roll**: 1483.0\n- **Competitor Keywords**: 892.0\n- **Facebook Lead Ads**: 489.0\n- **LinkedIn Sponsored Content**: 385.0\n\nThe lowest CAC is for **Newsletter Nurture** at 40.0, indicating significant variation in acquisition efficiency across campaigns.",
     "queries": [
       {
-        "sql": "WITH spend AS (\n  SELECT campaign_id, SUM(spend) AS spend\n  FROM workspace.subscription_demo.campaign_spend\n  GROUP BY campaign_id\n),\nacquired AS (\n  SELECT campaign_id, COUNT(*) AS customers\n  FROM workspace.subscription_demo.customers_clean\n  WHERE campaign_id IS NOT NULL\n  GROUP BY campaign_id\n)\nSELECT \n  c.campaign_name, \n  c.channel, \n  sp.spend, \n  a.customers, \n  ROUND(try_divide(sp.spend,a.customers), 0) AS cac\nFROM workspace.subscription_demo.campaigns AS c\nJOIN spend AS sp ON sp.campaign_id = c.campaign_id\nJOIN acquired AS a ON a.campaign_id = c.campaign_id\nORDER BY cac DESC;",
+        "sql": "WITH spend AS (\n  SELECT campaign_id, SUM(spend) AS spend\n  FROM workspace.subscription_demo.campaign_spend\n  GROUP BY campaign_id\n),\nacquired AS (\n  SELECT campaign_id, COUNT(*) AS customers\n  FROM workspace.subscription_demo.customers_clean\n  WHERE campaign_id IS NOT NULL\n  GROUP BY campaign_id\n)\nSELECT c.campaign_name, c.channel, s.spend, a.customers, ROUND(try_divide(s.spend,a.customers), 2) AS cac\nFROM workspace.subscription_demo.campaigns AS c\nJOIN spend AS s ON s.campaign_id = c.campaign_id\nJOIN acquired AS a ON a.campaign_id = c.campaign_id\nWHERE s.spend IS NOT NULL AND a.customers IS NOT NULL\nORDER BY cac DESC;",
         "description": "Você quer ver o custo de aquisição de clientes (CAC) para cada campanha de marketing digital.",
         "row_count": 12,
-        "statement_id": "01f2045b-f78a-1d7c-b162-983c061f6d4e",
+        "statement_id": "01f2049e-19c8-132d-b842-8518c0abdf8e",
         "columns": [
           "campaign_name",
           "channel",
@@ -109,20 +109,21 @@
   },
   "q2": {
     "question": "Which campaigns are underperforming?",
-    "conversation_id": "01f2045bf4261e2ab17b441899e2ac13",
-    "message_id": "01f2045bf42e1bfa89a3265be001d42e",
+    "conversation_id": "01f2049e17081f4b8fa410accef72f94",
+    "message_id": "01f2049e171214dcbead4491b5280930",
     "status": "COMPLETED",
-    "answer_text": "The following campaigns are classified as **underperforming** based on a return on spend below 1.5:\n- **Virtual Industry Summit** (Events): return on spend 0.76\n- **YouTube Pre-roll** (Social Media): return on spend 0.84\n- **Competitor Keywords** (Paid Search): return on spend 1.05\n- **Facebook Lead Ads** (Social Media): return on spend 1.39\nAll four campaigns listed have a return on spend well below the threshold, with Virtual Industry Summit performing the lowest.",
+    "answer_text": "The following campaigns are classified as **underperforming** based on a return on spend below 1.5:\n- **Virtual Industry Summit** (Events) with a return on spend of 0.76\n- **YouTube Pre-roll** (Social Media) with a return on spend of 0.84\n- **Competitor Keywords** (Paid Search) with a return on spend of 1.05\n- **Facebook Lead Ads** (Social Media) with a return on spend of 1.39\nAll four campaigns have a return on spend significantly below the threshold, indicating they are not generating enough paid net revenue relative to their marketing spend.",
     "queries": [
       {
-        "sql": "WITH spend AS (\n  SELECT campaign_id, SUM(spend) AS spend\n  FROM workspace.subscription_demo.campaign_spend\n  GROUP BY campaign_id\n),\nacquired AS (\n  SELECT c.campaign_id, COUNT(*) AS customers\n  FROM workspace.subscription_demo.customers_clean AS c\n  WHERE c.campaign_id IS NOT NULL\n  GROUP BY c.campaign_id\n),\nrevenue AS (\n  SELECT c.campaign_id, SUM(CASE WHEN i.payment_status = 'paid' THEN i.net_amount END) AS paid_net_revenue\n  FROM workspace.subscription_demo.customers_clean AS c\n  JOIN workspace.subscription_demo.invoices_clean AS i\n    ON i.customer_id = c.customer_id\n  WHERE c.campaign_id IS NOT NULL\n  GROUP BY c.campaign_id\n)\nSELECT m.campaign_name, m.channel, sp.spend, r.paid_net_revenue, ROUND(try_divide(r.paid_net_revenue,sp.spend), 2) AS return_on_spend\nFROM workspace.subscription_demo.campaigns AS m\nJOIN spend AS sp ON sp.campaign_id = m.campaign_id\nJOIN acquired AS a ON a.campaign_id = m.campaign_id\nJOIN revenue AS r ON r.campaign_id = m.campaign_id\nWHERE sp.spend IS NOT NULL AND r.paid_net_revenue IS NOT NULL AND (try_divide(r.paid_net_revenue,sp.spend)) < 1.5\nORDER BY return_on_spend ASC;",
-        "description": "You want to see which marketing campaigns are underperforming by looking at their return on spend, which is the ratio of paid net revenue to total marketing spend for each campaign.",
+        "sql": "WITH spend AS (\n  SELECT\n    campaign_id,\n    SUM(spend) AS spend\n  FROM workspace.subscription_demo.campaign_spend\n  GROUP BY campaign_id\n),\nacquired AS (\n  SELECT\n    c.campaign_id,\n    COUNT(*) AS customers\n  FROM workspace.subscription_demo.customers_clean AS c\n  WHERE c.campaign_id IS NOT NULL\n  GROUP BY c.campaign_id\n),\nrevenue AS (\n  SELECT\n    c.campaign_id,\n    SUM(CASE WHEN i.payment_status = 'paid' THEN i.net_amount END) AS paid_net_revenue\n  FROM workspace.subscription_demo.customers_clean AS c\n  JOIN workspace.subscription_demo.invoices_clean AS i\n    ON i.customer_id = c.customer_id\n  WHERE c.campaign_id IS NOT NULL\n  GROUP BY c.campaign_id\n)\nSELECT\n  m.campaign_name,\n  m.channel,\n  sp.spend,\n  a.customers,\n  r.paid_net_revenue,\n  ROUND(try_divide(r.paid_net_revenue,sp.spend), 2) AS return_on_spend\nFROM workspace.subscription_demo.campaigns AS m\nJOIN spend AS sp ON sp.campaign_id = m.campaign_id\nJOIN acquired AS a ON a.campaign_id = m.campaign_id\nJOIN revenue AS r ON r.campaign_id = m.campaign_id\nWHERE try_divide(r.paid_net_revenue,sp.spend) < 1.5\nORDER BY return_on_spend ASC;",
+        "description": "Você quer ver quais campanhas estão com desempenho abaixo do esperado, ou seja, aquelas cujo retorno sobre o investimento em marketing é menor que 1,5.",
         "row_count": 4,
-        "statement_id": "01f2045b-f6a3-135d-8c68-096a9b842770",
+        "statement_id": "01f2049e-1d62-18e9-bfe6-d3ee2a6d45ae",
         "columns": [
           "campaign_name",
           "channel",
           "spend",
+          "customers",
           "paid_net_revenue",
           "return_on_spend"
         ],
@@ -131,6 +132,7 @@
             "Virtual Industry Summit",
             "Events",
             "2714000",
+            "1000",
             "2062640.0",
             "0.76"
           ],
@@ -138,6 +140,7 @@
             "YouTube Pre-roll",
             "Social Media",
             "1483000",
+            "1000",
             "1245720.0",
             "0.84"
           ],
@@ -145,6 +148,7 @@
             "Competitor Keywords",
             "Paid Search",
             "892000",
+            "1000",
             "936600.0",
             "1.05"
           ],
@@ -152,6 +156,7 @@
             "Facebook Lead Ads",
             "Social Media",
             "489000",
+            "1000",
             "679710.0",
             "1.39"
           ]
@@ -161,16 +166,16 @@
   },
   "q3": {
     "question": "How much did we spend on marketing over the last 6 months?",
-    "conversation_id": "01f2045bf4261e288bfb02690f5f2d39",
-    "message_id": "01f2045bf4331b5b9d0db0ac6af2aac8",
+    "conversation_id": "01f2049e17081ec499bc253e8d12e7cf",
+    "message_id": "01f2049e17121f57868777b43afcd7cf",
     "status": "COMPLETED",
-    "answer_text": "The total marketing spend over the last 6 months (from July 1, 2025 to December 31, 2025) was **449,159**.",
+    "answer_text": "The total marketing spend over the last 6 months (from July to December 2025) was **449,159**.",
     "queries": [
       {
         "sql": "SELECT SUM(`spend`) AS total_marketing_spend\nFROM `workspace`.`subscription_demo`.`campaign_spend`\nWHERE `month` BETWEEN DATE'2025-07-01' AND DATE'2025-12-31';",
-        "description": "You want to see how much was spent on marketing in total during the last 6 months, from July 2025 to December 2025.",
+        "description": "You want to see the total marketing spend across all campaigns for the last six months, from July 1, 2025, to December 31, 2025.",
         "row_count": 1,
-        "statement_id": "01f2045b-f66f-163a-b97a-c4dbb0c27a87",
+        "statement_id": "01f2049e-18bf-19c8-9460-f19baedc31cf",
         "columns": [
           "total_marketing_spend"
         ],
@@ -184,120 +189,107 @@
   },
   "q4": {
     "question": "Which campaigns bring in customers who cancel the most?",
-    "conversation_id": "01f2045bf4261ec9b607784df2a11edb",
-    "message_id": "01f2045bf42e1b64b0ff411c8b304b26",
+    "conversation_id": "01f2049e170b1d838aa775bcf5d01c41",
+    "message_id": "01f2049e171410a6bca1dc26cba2ee3a",
     "status": "COMPLETED",
-    "answer_text": "The campaigns with the highest customer cancellation rates are led by **Marketplace Listing** (26.5%), **Newsletter Nurture** (24.6%), and **Competitor Keywords** (24.1%). \nSome of the top campaigns for customer churn include:\n- **Marketplace Listing** (26.5% churn, 53 cancellations)\n- **Newsletter Nurture** (24.6% churn, 123 cancellations)\n- **Competitor Keywords** (24.1% churn, 241 cancellations)\n- **Product Webinar Series** (22.4% churn, 28 cancellations)\n- **YouTube Pre-roll** (21.1% churn, 211 cancellations)\n\nThe highest churn rates are concentrated among campaigns using Partner, Email, and Paid Search channels.",
+    "answer_text": "The campaigns that bring in customers who cancel the most are **Competitor Keywords** (241 cancellations), **YouTube Pre-roll** (211 cancellations), **Reseller Referral Program** (207 cancellations), **Facebook Lead Ads** (203 cancellations), and **LinkedIn Sponsored Content** (181 cancellations). These campaigns also have churn rates ranging from 18.1% to 24.1%. The highest churn rate among all campaigns is **Marketplace Listing** at 26.5%, though it has fewer total cancellations (53).\n\nWould you prefer to see cancellations only for customers who canceled within a specific time period instead?",
     "queries": [
       {
-        "sql": "WITH acquired AS (\n  SELECT\n    c.campaign_id,\n    COUNT(*) AS customers,\n    SUM(CASE WHEN s.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled\n  FROM workspace.subscription_demo.customers_clean AS c\n  JOIN workspace.subscription_demo.subscriptions AS s\n    ON s.customer_id = c.customer_id\n  WHERE c.campaign_id IS NOT NULL\n  GROUP BY c.campaign_id\n)\nSELECT\n  m.campaign_name,\n  m.channel,\n  a.customers,\n  a.cancelled,\n  ROUND(try_divide(100.0 * a.cancelled,a.customers), 1) AS churn_pct,\n  RANK() OVER (ORDER BY ROUND(try_divide(100.0 * a.cancelled,a.customers), 1) DESC) AS churn_rank\nFROM workspace.subscription_demo.campaigns AS m\nJOIN acquired AS a\n  ON a.campaign_id = m.campaign_id\nORDER BY churn_pct DESC;",
-        "description": "You want to see which marketing campaigns have the highest customer cancellation rates. The result shows each campaign's name, channel, total customers acquired, number of cancellations, the cancellation percentage, and ranks campaigns by their cancellation rate from highest to lowest.",
+        "sql": "WITH cancelled_counts AS (\n  SELECT\n    c.campaign_id,\n    COUNT(*) AS cancelled\n  FROM workspace.subscription_demo.customers_clean c\n  JOIN workspace.subscription_demo.subscriptions s\n    ON s.customer_id = c.customer_id\n  WHERE c.campaign_id IS NOT NULL\n    AND s.status = 'cancelled'\n  GROUP BY c.campaign_id\n),\nacquired_counts AS (\n  SELECT\n    campaign_id,\n    COUNT(*) AS customers\n  FROM workspace.subscription_demo.customers_clean\n  WHERE campaign_id IS NOT NULL\n  GROUP BY campaign_id\n)\nSELECT\n  m.campaign_name,\n  m.channel,\n  cc.cancelled,\n  ac.customers,\n  ROUND(try_divide(100.0 * cc.cancelled,ac.customers), 1) AS churn_pct\nFROM cancelled_counts cc\nJOIN acquired_counts ac\n  ON cc.campaign_id = ac.campaign_id\nJOIN workspace.subscription_demo.campaigns m\n  ON cc.campaign_id = m.campaign_id\nORDER BY cc.cancelled DESC;",
+        "description": "You want to see which marketing campaigns have the highest number of customers who canceled their subscriptions, along with the total customers acquired by each campaign and the cancellation rate as a percentage.",
         "row_count": 12,
-        "statement_id": "01f2045b-f7a2-1cf6-a38f-3208abf134eb",
+        "statement_id": "01f2049e-1c1a-12e6-986d-5eaa5f752067",
         "columns": [
           "campaign_name",
           "channel",
-          "customers",
           "cancelled",
-          "churn_pct",
-          "churn_rank"
+          "customers",
+          "churn_pct"
         ],
         "rows": [
           [
-            "Marketplace Listing",
-            "Partner",
-            "200",
-            "53",
-            "26.5",
-            "1"
-          ],
-          [
-            "Newsletter Nurture",
-            "Email",
-            "500",
-            "123",
-            "24.6",
-            "2"
-          ],
-          [
             "Competitor Keywords",
             "Paid Search",
-            "1000",
             "241",
-            "24.1",
-            "3"
-          ],
-          [
-            "Product Webinar Series",
-            "Events",
-            "125",
-            "28",
-            "22.4",
-            "4"
+            "1000",
+            "24.1"
           ],
           [
             "YouTube Pre-roll",
             "Social Media",
-            "1000",
             "211",
-            "21.1",
-            "5"
-          ],
-          [
-            "Brand Search",
-            "Paid Search",
-            "100",
-            "21",
-            "21.0",
-            "6"
+            "1000",
+            "21.1"
           ],
           [
             "Reseller Referral Program",
             "Partner",
-            "1000",
             "207",
-            "20.7",
-            "7"
+            "1000",
+            "20.7"
           ],
           [
             "Facebook Lead Ads",
             "Social Media",
-            "1000",
             "203",
-            "20.3",
-            "8"
-          ],
-          [
-            "Re-engagement Emails",
-            "Email",
-            "5",
-            "1",
-            "20.0",
-            "9"
+            "1000",
+            "20.3"
           ],
           [
             "LinkedIn Sponsored Content",
             "Social Media",
-            "1000",
             "181",
-            "18.1",
-            "10"
+            "1000",
+            "18.1"
           ],
           [
-            "Generic Search",
-            "Paid Search",
-            "100",
-            "17",
-            "17.0",
-            "11"
+            "Newsletter Nurture",
+            "Email",
+            "123",
+            "500",
+            "24.6"
           ],
           [
             "Virtual Industry Summit",
             "Events",
-            "1000",
             "121",
-            "12.1",
-            "12"
+            "1000",
+            "12.1"
+          ],
+          [
+            "Marketplace Listing",
+            "Partner",
+            "53",
+            "200",
+            "26.5"
+          ],
+          [
+            "Product Webinar Series",
+            "Events",
+            "28",
+            "125",
+            "22.4"
+          ],
+          [
+            "Brand Search",
+            "Paid Search",
+            "21",
+            "100",
+            "21.0"
+          ],
+          [
+            "Generic Search",
+            "Paid Search",
+            "17",
+            "100",
+            "17.0"
+          ],
+          [
+            "Re-engagement Emails",
+            "Email",
+            "1",
+            "5",
+            "20.0"
           ]
         ]
       }
@@ -305,19 +297,19 @@
   },
   "q5": {
     "question": "If we stopped every costly campaign, how much would we save in 2025, and how many customers who signed up in 2025 would we lose?",
-    "conversation_id": "01f2045bf4261ec19a61f41ab6a980a7",
-    "message_id": "01f2045bf43010e7b5bab927f63ffe55",
+    "conversation_id": "01f2049e170918269bd5fe6193cd4ea5",
+    "message_id": "01f2049e17121f4a8b5425851587a015",
     "status": "COMPLETED",
-    "answer_text": "If every costly campaign (with customer acquisition cost above 800) were stopped, the total marketing spend saved in 2025 would be **$551,738**, and the number of customers who signed up in 2025 that would be lost is **432**. This means stopping these campaigns would significantly reduce spend, but also result in losing a substantial number of new customers for the year.",
+    "answer_text": "If every costly campaign (with customer acquisition cost above 800) were stopped, the total marketing spend saved in 2025 would be **551,738**. The number of customers who signed up in 2025 and would be lost from these campaigns is **432**.",
     "queries": [
       {
-        "sql": "WITH spend AS (\n  SELECT campaign_id, SUM(spend) AS total_spend\n  FROM workspace.subscription_demo.campaign_spend\n  GROUP BY campaign_id\n),\nacquired AS (\n  SELECT campaign_id, COUNT(*) AS total_customers\n  FROM workspace.subscription_demo.customers_clean\n  WHERE campaign_id IS NOT NULL\n  GROUP BY campaign_id\n),\ncac AS (\n  SELECT s.campaign_id, s.total_spend, a.total_customers,\n         (try_divide(s.total_spend,NULLIF(a.total_customers, 0))) AS cac\n  FROM spend s\n  JOIN acquired a ON s.campaign_id = a.campaign_id\n),\ncostly_campaigns AS (\n  SELECT campaign_id\n  FROM cac\n  WHERE cac > 800\n),\nsaved_spend_2025 AS (\n  SELECT SUM(spend) AS saved_spend\n  FROM workspace.subscription_demo.campaign_spend\n  WHERE month >= DATE'2025-01-01' AND month <= DATE'2025-12-31'\n    AND campaign_id IN (SELECT campaign_id FROM costly_campaigns)\n),\nlost_customers_2025 AS (\n  SELECT COUNT(*) AS lost_customers\n  FROM workspace.subscription_demo.customers_clean\n  WHERE signup_date >= DATE'2025-01-01' AND signup_date <= DATE'2025-12-31'\n    AND campaign_id IN (SELECT campaign_id FROM costly_campaigns)\n)\nSELECT (SELECT saved_spend FROM saved_spend_2025) AS saved_spend_2025,\n       (SELECT lost_customers FROM lost_customers_2025) AS lost_customers_2025;",
-        "description": "Você quer saber quanto dinheiro seria economizado em 2025 se todas as campanhas caras fossem interrompidas, e quantos clientes que se inscreveram em 2025 seriam perdidos por causa disso.",
+        "sql": "WITH all_time_spend AS (\n  SELECT campaign_id, SUM(spend) AS total_spend\n  FROM workspace.subscription_demo.campaign_spend\n  GROUP BY campaign_id\n),\nall_time_customers AS (\n  SELECT campaign_id, COUNT(*) AS total_customers\n  FROM workspace.subscription_demo.customers_clean\n  WHERE campaign_id IS NOT NULL\n  GROUP BY campaign_id\n),\ncac AS (\n  SELECT s.campaign_id, \n         s.total_spend, \n         c.total_customers, \n         (try_divide(s.total_spend,NULLIF(c.total_customers, 0))) AS cac\n  FROM all_time_spend s\n  JOIN all_time_customers c ON s.campaign_id = c.campaign_id\n),\ncostly_campaigns AS (\n  SELECT campaign_id FROM cac WHERE cac > 800\n),\nspend_2025 AS (\n  SELECT campaign_id, SUM(spend) AS spend_2025\n  FROM workspace.subscription_demo.campaign_spend\n  WHERE month >= DATE'2025-01-01' AND month <= DATE'2025-12-31'\n  GROUP BY campaign_id\n),\ncustomers_2025 AS (\n  SELECT campaign_id, COUNT(*) AS customers_2025\n  FROM workspace.subscription_demo.customers_clean\n  WHERE signup_date >= DATE'2025-01-01' AND signup_date <= DATE'2025-12-31' AND campaign_id IS NOT NULL\n  GROUP BY campaign_id\n)\nSELECT \n  COALESCE(SUM(s.spend_2025),0) AS total_2025_spend_saved,\n  COALESCE(SUM(cu.customers_2025),0) AS total_2025_customers_lost\nFROM costly_campaigns cc\nLEFT JOIN spend_2025 s ON cc.campaign_id = s.campaign_id\nLEFT JOIN customers_2025 cu ON cc.campaign_id = cu.campaign_id;",
+        "description": "You want to know how much money would be saved in 2025 if all campaigns with a customer acquisition cost (CAC) above 800 were stopped, and how many customers who signed up in 2025 through those costly campaigns would be lost.",
         "row_count": 1,
-        "statement_id": "01f2045b-f83e-1886-84be-00117e4de2a9",
+        "statement_id": "01f2049e-1cc5-1c44-9cb2-f33d5d58c96b",
         "columns": [
-          "saved_spend_2025",
-          "lost_customers_2025"
+          "total_2025_spend_saved",
+          "total_2025_customers_lost"
         ],
         "rows": [
           [

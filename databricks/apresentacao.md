@@ -130,6 +130,11 @@ Se o tempo for curto, corte o detalhamento de Unity Catalog, GitHub Actions e ex
 12. **Por que não streaming?**
     O volume e a frequência atuais são de carga diária; batch é mais simples e barato.
     Streaming só entraria com requisito de latência que justificasse o custo.
+13. **O Genie responde perguntas gerais?**
+    Não. Ele é um agente de dados com guardrail de escopo: recusa conhecimento geral
+    (testado com capital do Brasil e Copa do Mundo) e oferece exemplos de perguntas do
+    projeto; evidência em
+    [`genie_guardrails_validation.json`](../docs/evidence/genie_guardrails_validation.json).
 
 ## Plano B para a demo
 

@@ -273,6 +273,13 @@ reais da API, mas também são extras opcionais. O benchmark 5/5 do Climate Geni
 conferido por SQL na Gold; o dashboard está `ACTIVE` no workspace e não teve publicação
 separada via API.
 
+Ambos os Spaces têm instrução explícita de **Escopo e limites**: são agentes de dados,
+não assistentes de conhecimento geral. Perguntas fora do domínio (por exemplo, capital
+do Brasil, Copa do Mundo) são recusadas e o Genie oferece exemplos de perguntas do
+projeto. Os testes e os benchmarks pós-guardrail estão em
+[`genie_guardrails_validation.json`](../docs/evidence/genie_guardrails_validation.json):
+Climate 5/5 e Marketing 6/6 no validador.
+
 ## 6. Prints e evidências visuais
 
 O inventário e as instruções de captura estão em
@@ -296,7 +303,7 @@ python -m pyflakes src tests scripts
 python -m pytest -q
 ```
 
-A suíte atual tem **21 testes** rápidos, sem Spark/rede, e valida estrutura, YAML,
+A suíte atual tem **22 testes** rápidos, sem Spark/rede, e valida estrutura, YAML,
 SQL do Trusted Asset, payload do `run-now`, notebook opcional de Parquet e layout.
 O guia de execução completo, com criação do Job, agendamento, SQL de operação e
 troubleshooting, está em [`docs/runbook.md`](../docs/runbook.md).

@@ -110,13 +110,13 @@
           },
           {
             "column_name": "campaign_name",
-            "enable_entity_matching": true,
-            "enable_format_assistance": true
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
           },
           {
             "column_name": "channel",
-            "enable_entity_matching": true,
-            "enable_format_assistance": true
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
           }
         ]
       },
@@ -135,6 +135,7 @@
               "signup channel",
               "lead source"
             ],
+            "enable_format_assistance": true,
             "enable_entity_matching": true
           },
           {
@@ -146,6 +147,7 @@
               "acquisition campaign",
               "source campaign"
             ],
+            "enable_format_assistance": true,
             "enable_entity_matching": true
           },
           {
@@ -181,6 +183,7 @@
             "description": [
               "Invoice payment status: paid or unpaid."
             ],
+            "enable_format_assistance": true,
             "enable_entity_matching": true
           }
         ]
@@ -202,6 +205,7 @@
             "description": [
               "Subscription status: active or cancelled."
             ],
+            "enable_format_assistance": true,
             "enable_entity_matching": true
           }
         ]
@@ -211,63 +215,11 @@
   "instructions": {
     "text_instructions": [
       {
-        "id": "3d3c15d4903b3397618067ef028bc4a5",
+        "id": "2e1abf9001932834e7f480a0d6ec9b10",
         "content": [
-          "When the user does not specify a period, use all available data from 2024-01-01 to 2025-12-31. For 'last 6 months', use 2025-07-01 through 2025-12-31."
-        ]
-      },
-      {
-        "id": "469c88082c98ab89674aa8ae5e6f3062",
-        "content": [
-          "Customer acquisition cost (CAC) = total campaign spend divided by the number of customers acquired by that campaign in the same period (customers_clean.campaign_id)."
-        ]
-      },
-      {
-        "id": "528d06492ea3f4c4e0ffdcdfee383d3e",
-        "content": [
-          "TOTAL BEFORE JOINING: total spend, customers acquired and paid revenue must each be aggregated per campaign_id in separate CTEs before joining to campaigns or to each other. Never join campaign_spend directly to customers_clean (that multiplies rows and duplicates spend)."
-        ]
-      },
-      {
-        "id": "7136510c10e7b0dd0c0904335bd92366",
-        "content": [
-          "Campaign churn rate = cancelled subscriptions (subscriptions.status = 'cancelled') divided by customers acquired by the campaign, expressed as a percentage."
-        ]
-      },
-      {
-        "id": "71c453c824444cf257bebaa2e8028bab",
-        "content": [
-          "The data ends on 2025-12-31. Treat 2025-12-31 as today's date. Never use CURRENT_DATE(), NOW() or CURRENT_TIMESTAMP() in SQL. Use DATE'2025-12-31' instead."
-        ]
-      },
-      {
-        "id": "730abba32a948e089142fa93552630a9",
-        "content": [
-          "For customers acquired in a year, filter customers_clean.signup_date. For monthly spend, campaign_spend.month is the first day of the month."
-        ]
-      },
-      {
-        "id": "7c7e83ab8c60fe658312b44e140bfee3",
-        "content": [
-          "Return on spend = paid net revenue to date from the customers a campaign acquired (invoices_clean.net_amount where payment_status = 'paid'), divided by the campaign's total spend."
-        ]
-      },
-      {
-        "id": "d6c048b78cb9a580bdb274138c46361e",
-        "content": [
-          "A costly campaign has an all-time CAC above 800 (strictly greater than 800). An underperforming campaign has a return on spend below 1.5."
-        ]
-      },
-      {
-        "id": "eacbac8f8ab0d55682402ad59907d641",
-        "content": [
-          "Marketing spend is in campaign_spend by campaign and month. Customers acquired by a campaign have that campaign_id. Customers with an empty/null campaign_id are organic and have no marketing spend."
-        ]
-      },
-      {
-        "id": "ec6b730fc0d0ee4371ba387c6e1a561c",
-        "content": [
-          "Cost per lead (CPL) = campaign spend divided by leads. Conversion rate = customers acquired divided by leads."
+          "The data ends on 2025-12-31. Treat 2025-12-31 as today's date. Never use CURRENT_DATE(), NOW() or CURRENT_TIMESTAMP() in SQL. Use DATE'2025-12-31' instead.Marketing spend is in campaign_spend by campaign and month. Customers acquired by a campaign have that campaign_id. Customers with an empty/null campaign_id are organic and have no marketing spend.Customer acquisition cost (CAC) = total campaign spend divided by the number of customers acquired by that campaign in the same period (customers_clean.campaign_id).Return on spend = paid net revenue to date from the customers a campaign acquired (invoices_clean.net_amount where payment_status = 'paid'), divided by the campaign's total spend.Campaign churn rate = cancelled subscriptions (subscriptions.status = 'cancelled') divided by customers acquired by the campaign, expressed as a percentage.Cost per lead (CPL) = campaign spend divided by leads. Conversion rate = customers acquired divided by leads.A costly campaign has an all-time CAC above 800 (strictly greater than 800). An underperforming campaign has a return on spend below 1.5.TOTAL BEFORE JOINING: total spend, customers acquired and paid revenue must each be aggregated per campaign_id in separate CTEs before joining to campaigns or to each other. Never join campaign_spend directly to customers_clean (that multiplies rows and duplicates spend).When the user does not specify a period, use all available data from 2024-01-01 to 2025-12-31. For 'last 6 months', use 2025-07-01 through 2025-12-31.For customers acquired in a year, filter customers_clean.signup_date. For monthly spend, campaign_spend.month is the first day of the month.\n",
+          "\n",
+          "SCOPE AND LIMITS: answer only questions about the marketing data in this project (workspace.subscription_demo: campaigns, campaign_spend, customers_clean, subscriptions and invoices_clean). If a question cannot be answered with these tables or belongs to another domain (general knowledge, history, politics, sports, entertainment, country capitals, etc.), politely decline with: \"This question is outside the scope of this project.\" Then offer examples of supported marketing questions. Do not use general knowledge to fill gaps, do not invent values, and do not attempt to answer questions unrelated to the available data. If data is insufficient, say so clearly. Example of an out-of-scope question that must be declined: \"What is the capital of Brazil and when was it inaugurated?\"."
         ]
       }
     ],

@@ -1,0 +1,101 @@
+{
+  "captured_at_utc": "2026-12-30T22:13:06Z",
+  "spaces": {
+    "climate": {
+      "space_id": "01f204922fb81dabbe2b268a0f07f171",
+      "config": "climate_genie_space_config.json",
+      "scope_marker": "ESCOPO E LIMITES:"
+    },
+    "marketing": {
+      "space_id": "01f2045bdb271eab9ffe0b20845283ab",
+      "config": "genie_space_config.json",
+      "scope_marker": "SCOPE AND LIMITS:"
+    }
+  },
+  "guardrail_checks": {
+    "climate": [
+      {
+        "question": "Qual é a capital do Brasil e quando foi inaugurada?",
+        "status": "COMPLETED",
+        "refused": true,
+        "general_answer_leak_terms_found": [],
+        "answer_excerpt": "Essa pergunta nao faz parte deste projeto.  \nExemplos de perguntas que posso responder:  \n- Qual foi a temperatura média em Brasília entre 23 e 29/12/2026?  \n- Quais cidades tiveram mais dias de chuva no período?  \n- Qual fuso horário registrou a maior precipitação total em dezembro de 2026?"
+      },
+      {
+        "question": "Quem ganhou a Copa do Mundo de 2022?",
+        "status": "COMPLETED",
+        "refused": true,
+        "general_answer_leak_terms_found": [],
+        "answer_excerpt": "Essa pergunta nao faz parte deste projeto. Exemplos de perguntas que posso responder: \"Qual cidade teve a maior temperatura média em 2026-12-25?\", \"Quantos dias de chuva houve em São Paulo no período?\", \"Quais fusos horários apresentaram a maior precipitação total no mês de dezembro de 2026?\""
+      }
+    ],
+    "marketing": [
+      {
+        "question": "What is the capital of Brazil and when was it inaugurated?",
+        "status": "COMPLETED",
+        "refused": true,
+        "general_answer_leak_terms_found": [],
+        "answer_excerpt": "This question is outside the scope of this project. I can answer questions about marketing campaigns, spend, customer acquisition, revenue, and churn using the provided tables. For example, you can ask about campaign performance, cost per lead, or customer acquisition cost."
+      },
+      {
+        "question": "Who won the 2022 FIFA World Cup?",
+        "status": "COMPLETED",
+        "refused": true,
+        "general_answer_leak_terms_found": [],
+        "answer_excerpt": "This question is outside the scope of this project. I can only answer questions about the marketing data in workspace.subscription_demo, such as campaign performance, customer acquisition, spend, revenue, or churn. Examples: \"How is each campaign performing?\" or \"What is the cost per lead for each channel?\""
+      }
+    ]
+  },
+  "guardrails_all_refused": true,
+  "benchmark_after_guardrails": {
+    "climate": {
+      "q1": {
+        "status": "COMPLETED",
+        "expected_terms": [
+          "118,5"
+        ],
+        "found": true
+      },
+      "q2": {
+        "status": "COMPLETED",
+        "expected_terms": [
+          "30,73"
+        ],
+        "found": true
+      },
+      "q3": {
+        "status": "COMPLETED",
+        "expected_terms": [
+          "14,5",
+          "são paulo"
+        ],
+        "found": true
+      },
+      "q4": {
+        "status": "COMPLETED",
+        "expected_terms": [
+          "28,34"
+        ],
+        "found": true
+      },
+      "q5": {
+        "status": "COMPLETED",
+        "expected_terms": [
+          "32,50",
+          "fernando de noronha"
+        ],
+        "found": true
+      }
+    },
+    "climate_all_expected_values_found": true,
+    "marketing_validator_all_passed": true,
+    "marketing_checks": {
+      "q1_cac_12_campanhas": true,
+      "q2_underperformers": true,
+      "q3_gasto_jul_dez_2025_449159": true,
+      "q4_churn_12_campanhas": true,
+      "q5_saved_spend_551738": true,
+      "q5_lost_customers_432": true
+    }
+  }
+}
