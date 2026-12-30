@@ -1,0 +1,285 @@
+Sugestão de estrutura do repositório GitHub:
+
+radar-expansao/
+├── README.md
+├── prd.md
+├── spec.md
+├── agents.md
+├── prompts/
+├── src/
+│   ├── ingestdao/
+│   ├── transformacao/
+│   └── app/(Dashbord databricks)
+├── API Rest databricks e GitHub Action (biblioteca databricks-sdk
+├── requirements.txt
+├── .env.example
+└── .gitignore
+
+
+////////////////////////////////////////////////
+Gemini
+
+
+Databricks Genie, analise os documentos oficial e me traga uma síntese de possibilidades de projetos
+
+A documentação oficial da Databricks divide o ecossistema Genie em frentes especializadas — Genie One / Genie Agents (análise conversacional e busca corporativa), Genie Code / Genie Migrate (engenharia, ciência de dados e migração de código) e Genie ZeroOps (observabilidade e operação autônoma). Todo o ambiente opera sob a governança do Unity Catalog, respeitando as permissões de acesso de cada usuário.   
+Databricks documentation
++ 1
+
+Abaixo está a síntese das principais frentes de projetos viáveis com base nas capacidades oficiais:
+
+1. Self-Service BI e Agentes Analíticos Setoriais (Genie Agents & Genie One)
+Projetos focados em democratizar o acesso a dados estruturados e não estruturados para áreas de negócio (Vendas, Finanças, Operações) sem dependência constante da equipe de dados.
+
+Assistentes de Inteligência Comercial e Executiva: Configuração de Genie Agents específicos por domínio (ex.: Vendas, Estoque, Margem), alimentados com metadados de tabelas, regras de negócio e consultas SQL verificadas (Trusted Assets) para responder perguntas em linguagem natural com geração automática de gráficos.   
+Microsoft Learn
+
+Análise de Documentos em Volumes (Modo Agente): Enquanto o modo padrão consulta tabelas estruturadas, o Agent Mode permite analisar arquivos não estruturados (PDFs, documentos Word) armazenados em volumes do Unity Catalog — ideal para cruzamento de contratos, manuais técnicos e políticas internas.
+
+Portal de Atendimento e Pedidos Externos: Exposição de um Genie Agent com segurança em nível de linha (Row-Level Security) para que clientes ou parceiros externos sem conta na Databricks consultem status de pedidos ou métricas próprias.   
+Microsoft Learn
+
+Hub Unificado de Conhecimento Corporativo (Genie One & Genie Search): Integração de fontes externas como Google Drive, Jira, Confluence, Workday e definições de métricas do Power BI para que colaboradores busquem respostas e cruzem dados corporativos em uma única interface (web ou mobile).   
+docs.databricks.com
++ 1
+
+2. Aceleração de Engenharia, Ciência de Dados e Migração (Genie Code & Genie Migrate)
+Projetos voltados para produtividade técnica, modernização de legado e automação de fluxos analíticos dentro dos notebooks e pipelines.
+
+Modernização e Migração de Data Warehouses (Genie Migrate): Conversão automatizada de scripts SQL legados e pipelines ETL de outras plataformas (Hive, Postgres, BigQuery, etc.) para Databricks SQL ou notebooks Databricks.   
+Databricks
+
+Automação de Pipelines ETL e Processamento Documental: Construção e depuração de pipelines no Lakeflow, além de fluxos automatizados para extrair, classificar e estruturar dados vindos de documentos não estruturados.   
+Databricks documentation
+
+Agente de Ciência de Dados e MLOps: Automação de análise exploratória (EDA), treinamento de modelos em notebooks e depuração/avaliação de aplicações de IA generativa integradas ao MLflow.   
+Databricks documentation
+
+Agendamento de Rotinas e Briefings Analíticos: Configuração do Genie Code para executar verificações periódicas de qualidade de dados ou gerar briefings matinais automatizados, enviando os resultados diretamente por e-mail, Slack ou Microsoft Teams.   
+Databricks documentation
+
+3. Qualidade de Dados e Operação Autônoma (Genie ZeroOps & Validação)
+Projetos voltados à redução de falhas operacionais e validação rápida de cargas de dados.   
+IWConnect
+
+Monitoramento Proativo e Autocorreção (Genie ZeroOps): Implantação de monitoramento contínuo sobre jobs, pipelines e tabelas para detectar falhas, identificar anomalias de qualidade, diagnosticar a causa raiz e propor correções de forma autônoma.   
+docs.databricks.com
+
+Validação e Profiling de Dados para Analistas de Negócio (BAs): Uso do Genie para comparar tabelas antes e depois de alterações em pipelines, auditar taxas de valores nulos, verificar chaves órfãs entre extratos e tabelas mestras e validar regras de negócio sem escrever dezenas de queries manuais.   
+IWConnect
++ 1
+
+Requisitos Críticos de Arquitetura (Fatores de Sucesso)
+A documentação destaca que a precisão dos projetos depende diretamente da preparação da base:
+
+Pilar de Configuração	Papel no Projeto
+Metadados no Unity Catalog	Descrições claras de tabelas, comentários em colunas e chaves primárias/estrangeiras (PK/FK) guiam a geração correta de joins e filtros.
+Genie Ontology & Knowledge Store	Mapeamento de glossários corporativos, sinônimos de negócio e definições de métricas (incluindo importação de modelos do Power BI).
+Trusted Assets e Modo Inspect	Biblioteca de queries SQL parametrizadas e validadas por especialistas, combinada ao recurso Inspect, que audita e corrige o SQL gerado antes de entregar a resposta.
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////
+
+Gemini
+
+
+Databricks tem alguma ferramenta com funções semelhantes ao n8n?
+
+Não existe um equivalente direto 1-para-1 ao n8n (focado em automação visual low-code baseada em nós e webhooks para conectar centenas de SaaS como Telegram, WhatsApp, Slack ou CRMs) dentro do Databricks, porque o foco do Databricks é processamento analítico e engenharia de dados/IA em escala.   
+Databricks
+
+No entanto, dependendo de qual papel você usa no n8n, o Databricks oferece recursos nativos que cobrem essas funções:   
+Business Automation Hub
+
+1. Orquestração de Fluxos e Gatilhos: Databricks Workflows (Jobs)
+Se o objetivo for agendar execuções, encadear etapas com lógica condicional (If/Else), loops (For Each) e disparar processos com base em eventos:   
+ZenML
+
+O que faz: Permite montar DAGs (grafos acíclicos direcionados) visuais encadeando notebooks Python, scripts SQL, pipelines dbt e chamadas HTTP/API.
+
+Gatilhos (Triggers): Suporta agendamento (Cron), chegada de arquivos no Unity Catalog/Cloud Storage (File Arrival Triggers) e atualização de tabelas (Table Update Triggers).   
+Databricks
+
+Limitação vs. n8n: Não possui conectores nativos drag-and-drop para ferramentas de mensageria ou SaaS comuns; para enviar um alerta no Telegram ou integrar com um sistema externo, você precisa escrever uma task em Python usando requests ou SDKs.
+
+2. Conectores de Ingestão No-Code/Low-Code: Lakeflow Connect   
+Databricks
+Se o uso do n8n for extrair dados de APIs ou aplicações SaaS (Salesforce, SharePoint, ServiceNow, HubSpot, Google Analytics, bancos relacionais) e jogar em um banco de dados:   
+Databricks
+
+O que faz: É a solução gerenciada e point-and-click do Databricks para ingestão incremental direto para o Unity Catalog, sem precisar gerenciar código de extração.   
+Databricks
+
+Limitação vs. n8n: É voltado apenas para ingestão de dados para o Lakehouse (unidirecional), e não para automação operacional bidirecional (ex: ler um dado -> tomar decisão -> atualizar um card no Jira -> mandar mensagem).
+
+3. Agentes de IA e Chamada de Ferramentas: Mosaic AI Agent Framework + Unity Catalog Functions
+Se você usa os nós de AI Agent do n8n (orquestrando LLMs com tools e memória):   
+Botpress
+
+O que faz: No Databricks, você registra funções em Python ou SQL no Unity Catalog e as expõe como tools governadas para agentes construídos com LangChain, LlamaIndex ou o próprio Agent Framework da plataforma (além de integração nativa com servidores MCP).
+
+Diferença: É code-first (Python) com foco em governança corporativa e rastreabilidade via MLflow, sem o canvas visual de nós do n8n.
+
+
+CData Software
+4. Aplicações e Interfaces Interativas: Databricks Apps
+Se você usa formulários ou webhooks do n8n para receber inputs de usuários e disparar fluxos:   
+Botpress
+
+O que faz: Permite hospedar aplicações web (Streamlit, Dash, Gradio, Reflex) diretamente dentro do workspace, herdando a autenticação e permissões do Unity Catalog, podendo disparar Jobs via SDK/API.
+
+
+CData Software
+Resumo prático
+Para pipelines de dados, ETL e agentes corporativos governados: Use Databricks Workflows + Lakeflow Connect + Mosaic AI.   
+CData Software
++ 1
+
+Para automações orientadas a eventos leves, webhooks, notificações e cola entre SaaS: O n8n continua sendo muito mais ágil e econômico do que subir compute no Databricks. O padrão mais comum em produção é manter o n8n como camada de orquestração externa/notificação, comunicando-se com o Databricks via REST API (para disparar Jobs ou consultar SQL Warehouses).   
+Botpress
+
+Estas ferramentas de conexão e extração em API com agendamento estão disponiveis na versão free?
+
+Sim, a maioria dessas ferramentas está disponível no Databricks Free Edition, mas existem limitações importantes de rede e cotas que impactam diretamente a extração de APIs externas:   
+docs.databricks.com
+
+1. Agendamento e Orquestração (Jobs / Workflows)
+Disponível: Sim. Você pode criar e agendar Jobs (com tarefas encadeadas em Python ou SQL).
+
+Limite: Máximo de 5 tarefas (job tasks) simultâneas por conta.   
+docs.databricks.com
+
+2. Extração de APIs via Código (Notebooks / Scripts Python)
+Disponível, mas com restrição crítica: No Free Edition, você usa exclusivamente computação serverless e o acesso de saída à internet é restrito a um conjunto limitado de domínios confiáveis.   
+docs.databricks.com
+
+Impacto na prática: Se você tentar rodar um requests.get() em uma API pública ou corporativa que não esteja nessa lista de domínios permitidos pelo Databricks, a requisição será bloqueada.
+
+3. Conectores Nativos (Lakeflow Connect e Pipelines)
+Pipelines: Você tem direito a 1 pipeline ativo por tipo.   
+docs.databricks.com
+
+O que NÃO funciona no Free Edition: Conectores de banco de dados do Lakeflow Connect que usam captura de dados de alterações (CDC), pois o gateway de ingestão exige computação clássica (classic compute), indisponível no plano gratuito.   
+docs.databricks.com
+
+Atenção ao "Free Tier" comercial: Vale notar que o Databricks também possui um Free Tier específico para o Lakeflow Connect em workspaces pagos na nuvem (como no Azure Databricks), que oferece 100 DBUs/dia gratuitamente para ingestão de SaaS (Salesforce, ServiceNow, Google Analytics, Workday etc.) e bancos relacionais — mas isso exige uma conta de nuvem vinculada, não se aplicando ao Free Edition isolado.   
+docs.databricks.com
++ 1
+
+4. Databricks Apps e SQL Warehouse
+Apps: Até 3 aplicativos por conta, que ficam ativos por até 24 horas após serem iniciados ou atualizados (depois param automaticamente e precisam ser reiniciados).
+
+SQL Warehouse: 1 warehouse limitado ao tamanho 2X-Small.
+
+
+docs.databricks.com
++ 1
+Como contornar na prática?
+Por causa do bloqueio de saída para a internet no Free Edition, se você precisar extrair dados de APIs abertas ou enviar notificações externas, o fluxo mais simples no plano gratuito é:
+
+Usar um orquestrador externo leve (como o seu próprio n8n ou GitHub Actions) para consumir a API externa.
+
+Gravar ou enviar os dados resultantes para o Databricks (via upload/storage ou API REST).
+
+Deixar o Databricks Free Edition focado apenas nas transformações SQL/Python e nos agendamentos internos dentro da cota de computação serverless.
+
+(Lembrando que o Free Edition é voltado apenas para uso não comercial, estudos e protótipos, e exceder a cota diária desativa o compute até o reset).   
+docs.databricks.com
+
+Quer saber quais alternativas gratuitas permitem rodar extração de API sem bloqueio de rede?
+
+Sim
+na pratica como contornar (Databricks (via upload/storage ou API REST) são recurso nativos? Com funciona o GitHub Actions?
+
+Sim, são recursos nativos do Databricks — incluindo no Free Edition. A ideia é inverter o fluxo: em vez de o Databricks puxar o dado da internet (onde há bloqueio de saída), você empurra o dado para dentro dele usando uma ferramenta externa que tem internet livre.
+
+1. Como funciona o envio para o Databricks (Recursos Nativos)
+Você tem dois caminhos nativos principais via REST API (autenticando com um Personal Access Token gerado em Settings > Developer > Access tokens):
+
+Upload de arquivos para Unity Catalog Volumes (Files API):
+É o caminho mais simples e limpo para ingestão. Você faz uma requisição PUT na API nativa de arquivos do Databricks enviando um .json, .csv ou .parquet direto para um Volume no Unity Catalog:
+
+Plaintext
+PUT https://<seu-workspace>/api/2.0/fs/files/Volumes/<catalogo>/<schema>/<volume>/dados.parquet
+Depois que o arquivo cai lá, você pode usar um File Arrival Trigger no Databricks Workflow (ou um Job agendado) para ler esse arquivo e carregar na sua tabela Delta.
+
+Execução de comandos ou Jobs (Jobs API / SQL Statement Execution API):
+Se quiser automatizar a ponta a ponta, logo após o upload você pode chamar:
+
+POST /api/2.1/jobs/run-now para disparar um Job específico no Databricks que processa o arquivo recém-chegado.
+
+POST /api/2.0/sql/statements para rodar um INSERT ou MERGE direto no SQL Warehouse (útil para volumes pequenos de dados).
+
+(Observação: você também pode usar a biblioteca oficial databricks-sdk em Python, que encapsula essas chamadas de API em poucas linhas de código).
+
+2. Como funciona o GitHub Actions nessa arquitetura?
+O GitHub Actions é o motor de automação nativo do GitHub. Ele sobe uma máquina virtual temporária na nuvem (geralmente Ubuntu) com acesso total à internet, roda o seu script Python e depois desliga a máquina.
+
+Na prática, ele funciona com 3 peças:
+
+Um arquivo YAML dentro do seu repositório (.github/workflows/ingestao.yml) que define quando rodar (ex: schedule com expressão Cron) e o que rodar (instalar Python/bibliotecas e executar seu script extract.py).
+
+GitHub Secrets (cofre criptografado nas configurações do repositório) onde você guarda com segurança o DATABRICKS_HOST e o DATABRICKS_TOKEN, sem nunca expor chaves no código.
+
+Execução gratuita: Em repositórios públicos, o uso é ilimitado; em privados, você tem 2.000 minutos/mês gratuitos — mais do que suficiente para scripts de extração de API que levam segundos para rodar.
+
+Exemplo prático de um workflow (.github/workflows/ingestao.yml):
+YAML
+
+Tree
+
+Código
+name
+:
+Ingestao API para Databricks
+
+Copy path
+
+on
+:
+
+Copy path
+
+schedule
+:
+
+Copy path
+
+0
+:
+1 key
+
+Copy path
+workflow_dispatch
+:
+null
+
+Copy path
+
+jobs
+:
+
+Copy path
+
+extrair-e-enviar
+:
+
+Copy path
+runs-on
+:
+ubuntu-latest
+
+Copy path
+
+steps
+:
+4 itens
+
+Copy path
+Resumo do fluxo completo
+GitHub Actions acorda no horário agendado -> consome a API externa livremente -> salva o arquivo localmente na VM.
+
+O mesmo script usa a Files API (ou databricks-sdk) para subir o arquivo no Unity Catalog Volume do Databricks.
+
+O Databricks Free Edition detecta o arquivo novo (ou roda via run-now disparado pelo próprio GitHub Actions) e faz toda a transformação pesada em SQL/PySpark.
